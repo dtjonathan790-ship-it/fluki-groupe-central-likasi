@@ -4,225 +4,105 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FLUKI GROUPE CENTRAL DE LIKASI</title>
+<title>FLUKI GROUPE CENTRAL</title>
+
 <style>
-body{font-family:Arial;background:#f1f3f6;margin:0;color:#17243a}
-header{background:#123c65;color:white;padding:18px;text-align:center}
-main{padding:14px;max-width:650px;margin:auto}
-.card{background:white;padding:16px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px #ccc}
-input,select,button{width:100%;padding:13px;margin:7px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:7px;font-size:15px}
-button{background:#123c65;color:white;border:0;font-weight:bold}
-.secondary{background:#60758b}
-.danger{background:#a52c2c}
-.hidden{display:none}
-.member{border-bottom:1px solid #ddd;padding:12px 0}
-h2{color:#123c65}
-header h2{color:white}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f3f7;color:#17233b}
+header{background:#123d70;color:white;padding:22px 15px;text-align:center}
+header h2{margin:0;font-size:20px}
+header p{margin:8px 0 0}
+main{padding:15px}
+h3{color:#123d70}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{background:white;padding:20px 10px;border-radius:12px;text-align:center;box-shadow:0 2px 7px #0002;border:1px solid #ddd;cursor:pointer;font-weight:bold}
+.item:active{background:#dceaff}
+.panel{display:none;background:white;padding:18px;border-radius:12px;margin-top:15px}
+button{background:#123d70;color:white;border:0;border-radius:8px;padding:12px;margin:5px 0;cursor:pointer}
+.back{background:#555}
+footer{text-align:center;padding:20px;color:#777;font-size:12px}
 </style>
 </head>
+
 <body>
+
 <header>
 <h2>FLUKI GROUPE CENTRAL</h2>
-<p>DIRECTION URBAINE DE LIKASI</p>
+<p>Direction Urbaine de Likasi</p>
 <p>Héritage du Saint-Esprit</p>
 </header>
 
 <main>
-<section id="login" class="card">
-<h2>Connexion</h2>
-<input id="username" placeholder="Identifiant">
-<input id="password" type="password" placeholder="Mot de passe">
-<button onclick="login()">Se connecter</button>
-<p id="error" style="color:red"></p>
-</section>
+<h3>MENU PRINCIPAL</h3>
 
-<section id="dashboard" class="hidden">
-<div class="card">
-<h2>Tableau de bord</h2>
-<p id="welcome"></p>
-<button onclick="show('members')">Gestion des membres</button>
-<button id="responsibleButton" onclick="show('responsibles')">Gestion des responsables</button>
-<button onclick="logout()" class="secondary">Déconnexion</button>
-</div>
+<div class="menu" id="menu">
 
-<section id="members" class="hidden">
-<div class="card">
-<h2>Ajouter un membre</h2>
-<input id="name" placeholder="Nom complet">
-<select id="function">
-<option value="">Choisir la fonction</option>
-<option>Président</option>
-<option>Vice-président</option>
-<option>Secrétaire</option>
-<option>Trésorier</option>
-<option>DT</option>
-<option>DTA</option>
-<option>Chef de partition</option>
-<option>Membre effectif</option>
-</select>
-<select id="partition">
-<option value="">Choisir la partition</option>
-<option>Soprano</option>
-<option>Alto</option>
-<option>Ténor</option>
-<option>Basse</option>
-<option>Percussion</option>
-</select>
-<input id="group" placeholder="Groupe ou commune">
-<input id="phone" type="tel" placeholder="Numéro de téléphone">
-<button onclick="addMember()">Enregistrer</button>
-<button class="secondary" onclick="show('dashboard')">Retour</button>
-</div>
-<div class="card">
-<h2>Liste des membres</h2>
-<div id="list"></div>
-</div>
-</section>
+<div class="item" onclick="ouvrir('membres')">👥<br>Membres</div>
 
-<section id="responsibles" class="hidden">
-<div class="card">
-<h2>Ajouter un responsable</h2>
-<input id="rname" placeholder="Nom complet">
-<select id="rfunction">
-<option value="">Choisir la fonction</option>
-<option>Président urbain</option>
-<option>Vice-président</option>
-<option>Secrétaire</option>
-<option>Trésorier</option>
-<option>DT urbain</option>
-<option>DTA urbain</option>
-<option>Chef de partition</option>
-<option>Adjoint chef de partition</option>
-</select>
-<input id="rusername" placeholder="Créer un identifiant">
-<input id="rpassword" type="password" placeholder="Créer un mot de passe">
-<button onclick="addResponsible()">Créer le compte</button>
-<button class="secondary" onclick="show('dashboard')">Retour</button>
+<div class="item" onclick="ouvrir('direction')">🏛️<br>Présidence urbaine</div>
+
+<div class="item" onclick="ouvrir('technique')">🎼<br>Direction technique</div>
+
+<div class="item" onclick="ouvrir('secretariat')">📝<br>Secrétariat</div>
+
+<div class="item" onclick="ouvrir('tresorerie')">💰<br>Trésorerie</div>
+
+<div class="item" onclick="ouvrir('comite')">🎵<br>Comité technique</div>
+
+<div class="item" onclick="ouvrir('groupe')">🎶<br>Groupe central</div>
+
+<div class="item" onclick="ouvrir('repetitions')">📅<br>Répétitions et présences</div>
+
+<div class="item" onclick="ouvrir('musique')">🎼<br>Partitions et répertoire musical</div>
+
+<div class="item" onclick="ouvrir('archives')">📁<br>Archives</div>
+
+<div class="item" onclick="ouvrir('parametres')">⚙️<br>Paramètres</div>
+
 </div>
 
-<div class="card">
-<h2>Liste des responsables</h2>
-<div id="responsibleList"></div>
+<div class="panel" id="panel">
+<h3 id="titre"></h3>
+<div id="contenu"></div>
+<button class="back" onclick="retour()">← Retour au menu</button>
 </div>
-</section>
-</section>
+
 </main>
 
+<footer>
+Conçu et développé par Jonathan Satshijing M.
+</footer>
+
 <script>
-let users=JSON.parse(localStorage.getItem("fluki_users")||"null");
-if(!users){
-users=[{id:1,name:"Administrateur",username:"admin",password:"1234",role:"Administrateur"}];
-localStorage.setItem("fluki_users",JSON.stringify(users));
+
+const rubriques={
+membres:"Gestion des membres et inscriptions",
+direction:"Présidence urbaine et ses responsabilités",
+technique:"Direction technique et responsables musicaux",
+secretariat:"Documents et correspondances",
+tresorerie:"Gestion financière et cotisations",
+comite:"Organisation du comité technique",
+groupe:"Activités du groupe central",
+repetitions:"Calendrier et présences aux répétitions",
+musique:"Partitions et répertoire musical",
+archives:"Documents et archives",
+parametres:"Configuration de l'application"
+};
+
+function ouvrir(id){
+document.getElementById("menu").style.display="none";
+document.getElementById("panel").style.display="block";
+document.getElementById("titre").textContent=
+id.charAt(0).toUpperCase()+id.slice(1);
+document.getElementById("contenu").textContent=rubriques[id];
 }
 
-let members=JSON.parse(localStorage.getItem("fluki_members")||"[]");
-let currentUser=null;
-
-function login(){
-let u=document.getElementById("username").value.trim();
-let p=document.getElementById("password").value;
-users=JSON.parse(localStorage.getItem("fluki_users")||"[]");
-let account=users.find(x=>x.username===u&&x.password===p);
-if(account){
-currentUser=account;
-document.getElementById("login").classList.add("hidden");
-document.getElementById("dashboard").classList.remove("hidden");
-document.getElementById("welcome").textContent="Bienvenue "+account.name+" — "+account.role;
-document.getElementById("responsibleButton").classList.toggle("hidden",account.role!=="Administrateur");
-show("dashboard");
-}else{
-document.getElementById("error").textContent="Identifiant ou mot de passe incorrect.";
-}
+function retour(){
+document.getElementById("panel").style.display="none";
+document.getElementById("menu").style.display="grid";
 }
 
-function show(id){
-["members","responsibles"].forEach(x=>document.getElementById(x).classList.add("hidden"));
-if(id==="members"){
-document.getElementById("members").classList.remove("hidden");
-renderMembers();
-}
-if(id==="responsibles" && currentUser.role==="Administrateur"){
-document.getElementById("responsibles").classList.remove("hidden");
-renderResponsibles();
-}
-}
-
-function addMember(){
-let name=document.getElementById("name").value.trim();
-let func=document.getElementById("function").value;
-let partition=document.getElementById("partition").value;
-let group=document.getElementById("group").value.trim();
-let phone=document.getElementById("phone").value.trim();
-if(!name){alert("Saisissez le nom.");return;}
-members.push({id:Date.now(),name,func,partition,group,phone});
-localStorage.setItem("fluki_members",JSON.stringify(members));
-["name","function","partition","group","phone"].forEach(id=>document.getElementById(id).value="");
-renderMembers();
-alert("Membre enregistré !");
-}
-
-function renderMembers(){
-document.getElementById("list").innerHTML=members.map(m=>`
-<div class="member">
-<strong>${esc(m.name)}</strong><br>
-Fonction : ${esc(m.func)}<br>
-Partition : ${esc(m.partition)}<br>
-Groupe : ${esc(m.group)}<br>
-Téléphone : ${esc(m.phone)}
-</div>`).join("")||"Aucun membre enregistré.";
-}
-
-function addResponsible(){
-if(currentUser.role!=="Administrateur")return;
-let name=document.getElementById("rname").value.trim();
-let role=document.getElementById("rfunction").value;
-let username=document.getElementById("rusername").value.trim();
-let password=document.getElementById("rpassword").value;
-if(!name||!role||!username||!password){
-alert("Remplissez tous les champs.");
-return;
-}
-if(users.some(u=>u.username===username)){
-alert("Cet identifiant existe déjà.");
-return;
-}
-users.push({id:Date.now(),name,role,username,password});
-localStorage.setItem("fluki_users",JSON.stringify(users));
-["rname","rfunction","rusername","rpassword"].forEach(id=>document.getElementById(id).value="");
-renderResponsibles();
-alert("Compte du responsable créé !");
-}
-
-function renderResponsibles(){
-document.getElementById("responsibleList").innerHTML=users.map(u=>`
-<div class="member">
-<strong>${esc(u.name)}</strong><br>
-Fonction : ${esc(u.role)}<br>
-Identifiant : ${esc(u.username)}
-${u.id!==1?`<button class="danger" onclick="deleteResponsible(${u.id})">Supprimer le compte</button>`:""}
-</div>`).join("");
-}
-
-function deleteResponsible(id){
-if(!confirm("Supprimer ce compte ?"))return;
-users=users.filter(u=>u.id!==id);
-localStorage.setItem("fluki_users",JSON.stringify(users));
-renderResponsibles();
-}
-
-function esc(s){
-return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-function logout(){
-currentUser=null;
-document.getElementById("dashboard").classList.add("hidden");
-document.getElementById("login").classList.remove("hidden");
-document.getElementById("username").value="";
-document.getElementById("password").value="";
-}
-
-renderMembers();
 </script>
+
 </body>
 </html>
