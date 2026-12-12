@@ -11,8 +11,6 @@
 *{box-sizing:border-box}
 body{margin:0;background:#eef3ef;font-family:Arial;color:#17251d}
 header{background:#123c2b;color:white;text-align:center;padding:22px 12px}
-header h2{margin:0;font-size:20px}
-header p{margin:7px}
 main{max-width:700px;margin:auto;padding:14px}
 .card{background:white;padding:17px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 7px #0001}
 h3{color:#176b45}
@@ -22,7 +20,6 @@ button{width:100%;padding:13px;margin:5px 0;border:0;border-radius:8px;backgroun
 .secondary{background:#52645a}
 .item{padding:12px;border-bottom:1px solid #ddd}
 #app{display:none}
-small{color:#777}
 </style>
 </head>
 <body>
@@ -33,7 +30,7 @@ small{color:#777}
 </header>
 <main>
 <section id="login" class="card">
-<h3>Connexion</h3>
+<h3>Connexion responsable</h3>
 <input id="identifiant" placeholder="Identifiant">
 <input id="password" type="password" placeholder="Mot de passe">
 <button onclick="connexion()">Se connecter</button>
@@ -47,10 +44,10 @@ small{color:#777}
 </div>
 
 <div id="admin" class="card" style="display:none">
-<h3>Administration des comptes</h3>
+<h3>Gestion des comptes</h3>
 <input id="nom" placeholder="Nom complet">
 <select id="fonction">
-<option value="">Choisir la fonction</option>
+<option value="">Choisir une fonction</option>
 <option>Président urbain</option>
 <option>Secrétaire urbain</option>
 <option>Trésorier urbain</option>
@@ -58,93 +55,94 @@ small{color:#777}
 <option>DTA urbain</option>
 <option>Responsable de commission</option>
 </select>
-<input id="nouvelID" placeholder="Identifiant du responsable">
-<input id="nouveauMDP" type="password" placeholder="Code personnel">
+<input id="nouvelID" placeholder="Identifiant">
+<input id="nouveauMDP" type="password" placeholder="Mot de passe">
 <button onclick="creerCompte()">Créer le compte</button>
 <div id="comptes"></div>
 </div>
 
 <div class="card">
 <h3>Modules de gestion</h3>
-<button onclick="ouvrir('Membres')">Membres</button>
-<button onclick="ouvrir('Présences')">Présences et absences</button>
-<button onclick="ouvrir('Chansons')">Répertoire des chansons</button>
-<button onclick="ouvrir('Réunions')">Réunions et convocations</button>
-<button onclick="ouvrir('Archives')">Archives</button>
+<div id="boutons"></div>
 </div>
 
 <div class="card" id="zone">
 <h3>Espace de travail</h3>
-<p>Choisissez un module.</p>
+<p>Sélectionnez un module.</p>
 </div>
 <button class="secondary" onclick="deconnexion()">Déconnexion</button>
 </section>
 </main>
-<footer><small>FLUKI GROUPE CENTRAL DE LIKASI</small></footer>
-
+<footer style="text-align:center;padding:20px">FLUKI GROUPE CENTRAL DE LIKASI</footer>
 <script>
-const cle='fluki_comptes_v2';
-let comptes=JSON.parse(localStorage.getItem(cle)||'[]');
+const CLE='fluki_comptes_v2';
+let comptes=JSON.parse(localStorage.getItem(CLE)||'[]');
 if(!comptes.some(c=>c.id==='DTJONATHAN')){
-comptes.push({nom:'Jonathan Satshijing Muyey',fonction:'Administrateur général',id:'DTJONATHAN',mdp:'FLUKI2027',admin:true});
-sauver();
+comptes.push({nom:'Jonathan Satshijing Muyey',fonction:'Administrateur général',id:'DTJONATHAN',mdp:'FLUKI2027'});
 }
+function sauver(){localStorage.setItem(CLE,JSON.stringify(comptes))}
+sauver();
 let utilisateur=null;
-
-function sauver(){
-localStorage.setItem(cle,JSON.stringify(comptes));
+const modules=['Membres','Présences','Chansons','Réunions','Archives','Trésorerie','Technique'];
+function estAdmin(c){
+return c.fonction==='Administrateur général'||c.fonction==='Président urbain';
+}
+function autorises(c){
+if(estAdmin(c))return modules;
+if(c.fonction==='Secrétaire urbain')return ['Membres','Réunions','Archives'];
+if(c.fonction==='Trésorier urbain')return ['Trésorerie'];
+if(c.fonction==='DT urbain'||c.fonction==='DTA urbain')return ['Présences','Chansons','Technique'];
+return ['Membres'];
 }
 function connexion(){
 let id=document.getElementById('identifiant').value.trim();
 let mdp=document.getElementById('password').value;
 let c=comptes.find(x=>x.id===id&&x.mdp===mdp);
-if(!c){
-document.getElementById('message').innerText='Identifiant ou mot de passe incorrect.';
-return;
-}
+if(!c){document.getElementById('message').innerText='Identifiant ou mot de passe incorrect.';return;}
 utilisateur=c;
 document.getElementById('login').style.display='none';
 document.getElementById('app').style.display='block';
 document.getElementById('profil').innerText=c.nom+' — '+c.fonction;
-document.getElementById('admin').style.display=c.admin?'block':'none';
-if(c.admin)afficherComptes();
+document.getElementById('admin').style.display=estAdmin(c)?'block':'none';
+afficherBoutons();
+if(estAdmin(c))afficherComptes();
+}
+function afficherBoutons(){
+document.getElementById('boutons').innerHTML=autorises(utilisateur).map(m=>'<button onclick="ouvrir(\''+m+'\')">'+m+'</button>').join('');
 }
 function creerCompte(){
-if(!utilisateur?.admin)return;
+if(!estAdmin(utilisateur))return;
 let nom=document.getElementById('nom').value.trim();
 let fonction=document.getElementById('fonction').value;
 let id=document.getElementById('nouvelID').value.trim();
 let mdp=document.getElementById('nouveauMDP').value;
 if(!nom||!fonction||!id||!mdp){alert('Remplissez tous les champs.');return;}
-if(comptes.some(c=>c.id===id)){alert('Cet identifiant existe déjà.');return;}
-comptes.push({nom,fonction,id,mdp,admin:false});
-sauver();
-afficherComptes();
-alert('Compte créé.');
+if(comptes.some(c=>c.id===id)){alert('Identifiant déjà utilisé.');return;}
+comptes.push({nom,fonction,id,mdp});
+sauver();afficherComptes();
+document.getElementById('nom').value='';
+document.getElementById('fonction').value='';
+document.getElementById('nouvelID').value='';
+document.getElementById('nouveauMDP').value='';
+alert('Compte créé avec succès.');
 }
 function afficherComptes(){
-document.getElementById('comptes').innerHTML='<h3>Comptes enregistrés</h3>'+comptes.map((c,i)=>'<div class="item">'+c.nom+'<br><small>'+c.fonction+' — '+c.id+'</small>'+(c.admin?'':'<button class="danger" onclick="supprimerCompte('+i+')">Supprimer</button>')+'</div>').join('');
+document.getElementById('comptes').innerHTML='<h3>Liste des responsables</h3>'+comptes.map((c,i)=>'<div class="item">'+c.nom+'<br><small>'+c.fonction+' | '+c.id+'</small>'+(c.id==='DTJONATHAN'?'':'<button class="danger" onclick="supprimer('+i+')">Supprimer</button>')+'</div>').join('');
 }
-function supprimerCompte(i){
-if(!utilisateur?.admin||comptes[i]?.admin)return;
+function supprimer(i){
+if(!estAdmin(utilisateur)||comptes[i].id==='DTJONATHAN')return;
 if(confirm('Supprimer ce compte ?')){
-comptes.splice(i,1);
-sauver();
-afficherComptes();
+comptes.splice(i,1);sauver();afficherComptes();
 }
 }
 function ouvrir(n){
-let data=JSON.parse(localStorage.getItem('fluki_data_'+n)||'[]');
-document.getElementById('zone').innerHTML='<h3>'+n+'</h3><input id="info" placeholder="Nouvelle information"><button onclick="ajouter(\''+n+'\')">Enregistrer</button><div id="liste">'+data.map((x,i)=>'<div class="item">'+(i+1)+'. '+x+'</div>').join('')+'</div>';
+let d=JSON.parse(localStorage.getItem('fluki_data_'+n)||'[]');
+document.getElementById('zone').innerHTML='<h3>'+n+'</h3><input id="info" placeholder="Nouvelle information"><button onclick="ajouter(\''+n+'\')">Enregistrer</button><div id="liste">'+d.map((x,i)=>'<div class="item">'+(i+1)+'. '+x+'</div>').join('')+'</div>';
 }
 function ajouter(n){
-let champ=document.getElementById('info');
-let v=champ.value.trim();
-if(!v)return;
-let data=JSON.parse(localStorage.getItem('fluki_data_'+n)||'[]');
-data.push(v);
-localStorage.setItem('fluki_data_'+n,JSON.stringify(data));
-ouvrir(n);
+let v=document.getElementById('info').value.trim();if(!v)return;
+let d=JSON.parse(localStorage.getItem('fluki_data_'+n)||'[]');
+d.push(v);localStorage.setItem('fluki_data_'+n,JSON.stringify(d));ouvrir(n);
 }
 function deconnexion(){
 utilisateur=null;
