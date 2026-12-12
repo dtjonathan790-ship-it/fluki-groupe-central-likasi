@@ -1,25 +1,21 @@
 
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123c2b">
-<title>FLUKI GROUPE CENTRAL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLUKI GROUPE CENTRAL DE LIKASI</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#eef3ef;font-family:Arial;color:#17251d}
-header{background:#123c2b;color:white;text-align:center;padding:22px 12px}
-main{max-width:700px;margin:auto;padding:14px}
-.card{background:white;padding:17px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 7px #0001}
-h3{color:#176b45}
-input,select{width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:7px}
-button{width:100%;padding:13px;margin:5px 0;border:0;border-radius:8px;background:#176b45;color:white;font-size:15px}
-.danger{background:#a83232}
-.secondary{background:#52645a}
-.item{padding:12px;border-bottom:1px solid #ddd}
-#app{display:none}
+body{font-family:Arial;background:#f1f3f6;margin:0;color:#17243a}
+header{background:#123c65;color:white;padding:20px;text-align:center}
+main{padding:16px;max-width:650px;margin:auto}
+.card{background:white;padding:16px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px #ccc}
+input,select,button{width:100%;padding:13px;margin:7px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:7px;font-size:15px}
+button{background:#123c65;color:white;border:0;font-weight:bold}
+button.secondary{background:#60758b}
+.hidden{display:none}
+.member{border-bottom:1px solid #ddd;padding:12px 0}
+h2{color:#123c65}
 </style>
 </head>
 <body>
@@ -28,128 +24,133 @@ button{width:100%;padding:13px;margin:5px 0;border:0;border-radius:8px;backgroun
 <p>DIRECTION URBAINE DE LIKASI</p>
 <p>Héritage du Saint-Esprit</p>
 </header>
+
 <main>
 <section id="login" class="card">
-<h3>Connexion responsable</h3>
-<input id="identifiant" placeholder="Identifiant">
+<h2>Connexion</h2>
+<input id="username" placeholder="Nom d'utilisateur">
 <input id="password" type="password" placeholder="Mot de passe">
-<button onclick="connexion()">Se connecter</button>
-<p id="message"></p>
+<button onclick="login()">Se connecter</button>
+<p id="error" style="color:red"></p>
 </section>
 
-<section id="app">
+<section id="dashboard" class="hidden">
 <div class="card">
-<h3>Tableau de bord</h3>
-<p id="profil"></p>
+<h2>Tableau de bord</h2>
+<p id="welcome"></p>
+<button onclick="show('members')">Gestion des membres</button>
+<button onclick="logout()" class="secondary">Déconnexion</button>
 </div>
 
-<div id="admin" class="card" style="display:none">
-<h3>Gestion des comptes</h3>
-<input id="nom" placeholder="Nom complet">
-<select id="fonction">
-<option value="">Choisir une fonction</option>
-<option>Président urbain</option>
-<option>Secrétaire urbain</option>
-<option>Trésorier urbain</option>
-<option>DT urbain</option>
-<option>DTA urbain</option>
-<option>Responsable de commission</option>
+<section id="members" class="hidden">
+<div class="card">
+<h2>Ajouter un membre</h2>
+<input id="name" placeholder="Nom complet">
+
+<select id="function">
+<option value="">Choisir la fonction</option>
+<option>Président</option>
+<option>Vice-président</option>
+<option>Secrétaire</option>
+<option>Trésorier</option>
+<option>DT</option>
+<option>DTA</option>
+<option>Chef de partition</option>
+<option>Membre effectif</option>
 </select>
-<input id="nouvelID" placeholder="Identifiant">
-<input id="nouveauMDP" type="password" placeholder="Mot de passe">
-<button onclick="creerCompte()">Créer le compte</button>
-<div id="comptes"></div>
+
+<select id="partition">
+<option value="">Choisir la partition</option>
+<option>Soprano</option>
+<option>Alto</option>
+<option>Ténor</option>
+<option>Basse</option>
+<option>Percussion</option>
+</select>
+
+<input id="group" placeholder="Groupe ou commune">
+<input id="phone" type="tel" placeholder="Numéro de téléphone">
+
+<button onclick="addMember()">Enregistrer</button>
+<button class="secondary" onclick="show('dashboard')">Retour</button>
 </div>
 
 <div class="card">
-<h3>Modules de gestion</h3>
-<div id="boutons"></div>
+<h2>Liste des membres</h2>
+<div id="list"></div>
 </div>
-
-<div class="card" id="zone">
-<h3>Espace de travail</h3>
-<p>Sélectionnez un module.</p>
-</div>
-<button class="secondary" onclick="deconnexion()">Déconnexion</button>
+</section>
 </section>
 </main>
-<footer style="text-align:center;padding:20px">FLUKI GROUPE CENTRAL DE LIKASI</footer>
+
 <script>
-const CLE='fluki_comptes_v2';
-let comptes=JSON.parse(localStorage.getItem(CLE)||'[]');
-if(!comptes.some(c=>c.id==='DTJONATHAN')){
-comptes.push({nom:'Jonathan Satshijing Muyey',fonction:'Administrateur général',id:'DTJONATHAN',mdp:'FLUKI2027'});
-}
-function sauver(){localStorage.setItem(CLE,JSON.stringify(comptes))}
-sauver();
-let utilisateur=null;
-const modules=['Membres','Présences','Chansons','Réunions','Archives','Trésorerie','Technique'];
-function estAdmin(c){
-return c.fonction==='Administrateur général'||c.fonction==='Président urbain';
-}
-function autorises(c){
-if(estAdmin(c))return modules;
-if(c.fonction==='Secrétaire urbain')return ['Membres','Réunions','Archives'];
-if(c.fonction==='Trésorier urbain')return ['Trésorerie'];
-if(c.fonction==='DT urbain'||c.fonction==='DTA urbain')return ['Présences','Chansons','Technique'];
-return ['Membres'];
-}
-function connexion(){
-let id=document.getElementById('identifiant').value.trim();
-let mdp=document.getElementById('password').value;
-let c=comptes.find(x=>x.id===id&&x.mdp===mdp);
-if(!c){document.getElementById('message').innerText='Identifiant ou mot de passe incorrect.';return;}
-utilisateur=c;
-document.getElementById('login').style.display='none';
-document.getElementById('app').style.display='block';
-document.getElementById('profil').innerText=c.nom+' — '+c.fonction;
-document.getElementById('admin').style.display=estAdmin(c)?'block':'none';
-afficherBoutons();
-if(estAdmin(c))afficherComptes();
-}
-function afficherBoutons(){
-document.getElementById('boutons').innerHTML=autorises(utilisateur).map(m=>'<button onclick="ouvrir(\''+m+'\')">'+m+'</button>').join('');
-}
-function creerCompte(){
-if(!estAdmin(utilisateur))return;
-let nom=document.getElementById('nom').value.trim();
-let fonction=document.getElementById('fonction').value;
-let id=document.getElementById('nouvelID').value.trim();
-let mdp=document.getElementById('nouveauMDP').value;
-if(!nom||!fonction||!id||!mdp){alert('Remplissez tous les champs.');return;}
-if(comptes.some(c=>c.id===id)){alert('Identifiant déjà utilisé.');return;}
-comptes.push({nom,fonction,id,mdp});
-sauver();afficherComptes();
-document.getElementById('nom').value='';
-document.getElementById('fonction').value='';
-document.getElementById('nouvelID').value='';
-document.getElementById('nouveauMDP').value='';
-alert('Compte créé avec succès.');
-}
-function afficherComptes(){
-document.getElementById('comptes').innerHTML='<h3>Liste des responsables</h3>'+comptes.map((c,i)=>'<div class="item">'+c.nom+'<br><small>'+c.fonction+' | '+c.id+'</small>'+(c.id==='DTJONATHAN'?'':'<button class="danger" onclick="supprimer('+i+')">Supprimer</button>')+'</div>').join('');
-}
-function supprimer(i){
-if(!estAdmin(utilisateur)||comptes[i].id==='DTJONATHAN')return;
-if(confirm('Supprimer ce compte ?')){
-comptes.splice(i,1);sauver();afficherComptes();
+let users = [
+{username:"admin",password:"1234",name:"Administrateur"}
+];
+
+let members = JSON.parse(localStorage.getItem("fluki_members")||"[]");
+
+function login(){
+let u=document.getElementById("username").value.trim();
+let p=document.getElementById("password").value;
+let account=users.find(x=>x.username===u&&x.password===p);
+if(account){
+document.getElementById("login").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+document.getElementById("welcome").textContent="Bienvenue "+account.name;
+}else{
+document.getElementById("error").textContent="Identifiant ou mot de passe incorrect.";
 }
 }
-function ouvrir(n){
-let d=JSON.parse(localStorage.getItem('fluki_data_'+n)||'[]');
-document.getElementById('zone').innerHTML='<h3>'+n+'</h3><input id="info" placeholder="Nouvelle information"><button onclick="ajouter(\''+n+'\')">Enregistrer</button><div id="liste">'+d.map((x,i)=>'<div class="item">'+(i+1)+'. '+x+'</div>').join('')+'</div>';
+
+function show(id){
+document.getElementById("members").classList.toggle("hidden",id!=="members");
+if(id==="dashboard")document.getElementById("members").classList.add("hidden");
+if(id==="members")render();
 }
-function ajouter(n){
-let v=document.getElementById('info').value.trim();if(!v)return;
-let d=JSON.parse(localStorage.getItem('fluki_data_'+n)||'[]');
-d.push(v);localStorage.setItem('fluki_data_'+n,JSON.stringify(d));ouvrir(n);
+
+function addMember(){
+let name=document.getElementById("name").value.trim();
+let func=document.getElementById("function").value;
+let partition=document.getElementById("partition").value;
+let group=document.getElementById("group").value.trim();
+let phone=document.getElementById("phone").value.trim();
+
+if(!name){alert("Saisissez le nom du membre.");return;}
+
+members.push({id:Date.now(),name,func,partition,group,phone});
+localStorage.setItem("fluki_members",JSON.stringify(members));
+
+["name","function","partition","group","phone"].forEach(id=>{
+document.getElementById(id).value="";
+});
+render();
+alert("Membre enregistré !");
 }
-function deconnexion(){
-utilisateur=null;
-document.getElementById('app').style.display='none';
-document.getElementById('login').style.display='block';
-document.getElementById('password').value='';
+
+function render(){
+document.getElementById("list").innerHTML=members.map(m=>`
+<div class="member">
+<strong>${escapeHTML(m.name)}</strong><br>
+Fonction : ${escapeHTML(m.func)}<br>
+Partition : ${escapeHTML(m.partition)}<br>
+Groupe : ${escapeHTML(m.group)}<br>
+Téléphone : ${escapeHTML(m.phone)}
+</div>`).join("")||"Aucun membre enregistré.";
 }
+
+function escapeHTML(s){
+return String(s||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function logout(){
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("login").classList.remove("hidden");
+}
+
+render();
 </script>
 </body>
 </html>
