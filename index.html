@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -7,127 +8,152 @@
 <title>FLUKI GROUPE CENTRAL</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f1f3f6;color:#17243a}
-header{background:#123b68;color:white;padding:22px 15px;text-align:center}
+body{margin:0;font-family:Arial;background:#f1f3f6;color:#202b3c}
+header{background:#123b70;color:white;padding:22px 12px;text-align:center}
 header h2{margin:5px;font-size:20px}
 header p{margin:5px;font-size:12px}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
-button{border:0;border-radius:7px;padding:13px;background:#174d80;color:white;font-weight:bold}
-main{padding:12px}
-section{display:none;background:white;padding:16px;border-radius:10px;margin-bottom:12px}
-section.active{display:block}
-h3{color:#174d80}
-input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #bbb;border-radius:6px}
-.action{background:#187447;width:100%;margin-top:8px}
-.item{padding:10px;border-bottom:1px solid #ddd}
+nav{display:flex;flex-wrap:wrap;background:#09284e}
+nav button{flex:1;padding:14px 5px;border:0;color:white;background:none;font-weight:bold}
+nav button.active{background:#1766a9}
+main{padding:16px;max-width:650px;margin:auto}
+.panel{background:white;padding:17px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 8px #0001}
+h3{color:#123b70;margin-top:0}
+input{width:100%;padding:13px;margin:7px 0 12px;border:1px solid #ccc;border-radius:7px;font-size:16px}
+.action{padding:12px;border:0;border-radius:7px;background:#1766a9;color:white;font-weight:bold;margin:4px 2px}
+.danger{background:#b52d35}
+.member{border:1px solid #ddd;padding:12px;border-radius:8px;margin:9px 0}
+.member strong{display:block;font-size:17px}
+.small{font-size:13px;color:#555}
+.hidden{display:none}
 </style>
 </head>
 <body>
 <header>
 <h2>FLUKI GROUPE CENTRAL</h2>
 <p>DIRECTION URBAINE DE LIKASI</p>
-<p>HÉRITAGE DU SAINT-ESPRIT</p>
+<p>Héritage du Saint-Esprit</p>
 </header>
+
 <nav>
-<button onclick="ouvrir('accueil')">Accueil</button>
-<button onclick="ouvrir('membres')">Membres</button>
-<button onclick="ouvrir('presence')">Présences</button>
-<button onclick="ouvrir('responsables')">Responsables</button>
-<button onclick="ouvrir('chants')">Chansons</button>
-<button onclick="ouvrir('reunions')">Réunions</button>
-<button onclick="ouvrir('archives')">Archives</button>
+<button class="active" onclick="show('accueil',this)">Accueil</button>
+<button onclick="show('membres',this)">Membres</button>
+<button onclick="show('reunions',this)">Réunions</button>
+<button onclick="show('archives',this)">Archives</button>
 </nav>
+
 <main>
-<section id="accueil" class="active">
-<h3>Bienvenue</h3>
-<p>Plateforme de gestion du FLUKI Groupe Central de Likasi.</p>
-<p>Gestion technique et administrative des activités.</p>
+<section id="accueil">
+<div class="panel">
+<h3>Tableau de bord</h3>
+<p>Bienvenue dans FLUKI GROUPE CENTRAL.</p>
+<p>Direction urbaine de Likasi</p>
+<strong id="total">0 membre enregistré</strong>
+</div>
 </section>
-<section id="membres">
-<h3>Gestion des membres</h3>
-<input id="nom" placeholder="Nom complet du membre">
+
+<section id="membres" class="hidden">
+<div class="panel">
+<h3>Enregistrement des membres</h3>
+<input id="nom" placeholder="Nom du membre">
 <input id="fonction" placeholder="Fonction ou instrument">
-<button class="action" onclick="ajouter('membresListe','nom','fonction')">Enregistrer le membre</button>
-<div id="membresListe"></div>
+<button class="action" onclick="saveMember()">ENREGISTRER</button>
+<button class="action" onclick="cancelEdit()">ANNULER</button>
+</div>
+<div class="panel">
+<h3>Liste des membres</h3>
+<div id="liste"></div>
+</div>
 </section>
-<section id="presence">
-<h3>Présences et absences</h3>
-<input id="datePresence" type="date">
-<input id="nomPresence" placeholder="Nom du membre">
-<select id="statutPresence"><option>Présent</option><option>Absent</option><option>Excusé</option></select>
-<button class="action" onclick="enregistrerPresence()">Enregistrer</button>
-<div id="presenceListe"></div>
+
+<section id="reunions" class="hidden">
+<div class="panel">
+<h3>Réunions</h3>
+<p>Module en préparation.</p>
+</div>
 </section>
-<section id="responsables">
-<h3>Responsables</h3>
-<input id="nomResponsable" placeholder="Nom du responsable">
-<input id="roleResponsable" placeholder="Rôle ou responsabilité">
-<button class="action" onclick="ajouterResponsable()">Enregistrer</button>
-<div id="responsablesListe"></div>
-</section>
-<section id="chants">
-<h3>Répertoire des chansons</h3>
-<input id="titreChant" placeholder="Titre de la chanson">
-<input id="compositeur" placeholder="Compositeur ou arrangeur">
-<button class="action" onclick="ajouterChant()">Enregistrer la chanson</button>
-<div id="chantsListe"></div>
-</section>
-<section id="reunions">
-<h3>Réunions et activités</h3>
-<input id="titreReunion" placeholder="Objet de la réunion ou activité">
-<input id="dateReunion" type="date">
-<textarea id="detailsReunion" placeholder="Observations et détails"></textarea>
-<button class="action" onclick="ajouterReunion()">Enregistrer</button>
-<div id="reunionsListe"></div>
-</section>
-<section id="archives">
+
+<section id="archives" class="hidden">
+<div class="panel">
 <h3>Archives</h3>
-<p>Consulte les données enregistrées sur cet appareil.</p>
-<div id="archivesListe"></div>
+<p>Module en préparation.</p>
+</div>
 </section>
 </main>
+
 <script>
-function ouvrir(id){
-document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-actualiser();
+let membres=JSON.parse(localStorage.getItem("fluki_membres")||"[]");
+let editIndex=-1;
+
+function show(id,btn){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+render();
 }
-function lire(cle){return JSON.parse(localStorage.getItem(cle)||'[]')}
-function sauver(cle,val){localStorage.setItem(cle,JSON.stringify(val))}
-function ajouter(liste,id1,id2){
-let a=document.getElementById(id1),b=document.getElementById(id2);
-if(!a.value.trim()){alert('Saisis le nom');return}
-let v=lire(liste);v.push(a.value+' — '+b.value);sauver(liste,v);
-a.value='';b.value='';actualiser();
+
+function saveMember(){
+let nom=document.getElementById("nom").value.trim();
+let fonction=document.getElementById("fonction").value.trim();
+if(!nom||!fonction){alert("Remplissez les deux champs.");return;}
+if(editIndex===-1){
+membres.push({nom,fonction});
+}else{
+membres[editIndex]={nom,fonction};
 }
-function afficher(id,cle){
-document.getElementById(id).innerHTML=lire(cle).map(x=>'<div class="item">'+x+'</div>').join('');
+localStorage.setItem("fluki_membres",JSON.stringify(membres));
+cancelEdit();
+render();
+alert("Membre enregistré !");
 }
-function enregistrerPresence(){
-let v=lire('presenceListe');
-v.push(datePresence.value+' — '+nomPresence.value+' — '+statutPresence.value);
-sauver('presenceListe',v);nomPresence.value='';actualiser();
+
+function render(){
+let liste=document.getElementById("liste");
+liste.innerHTML="";
+membres.forEach((m,i)=>{
+let div=document.createElement("div");
+div.className="member";
+let strong=document.createElement("strong");
+strong.textContent=m.nom;
+let small=document.createElement("div");
+small.className="small";
+small.textContent=m.fonction;
+let edit=document.createElement("button");
+edit.className="action";
+edit.textContent="MODIFIER";
+edit.onclick=()=>editMember(i);
+let del=document.createElement("button");
+del.className="action danger";
+del.textContent="SUPPRIMER";
+del.onclick=()=>deleteMember(i);
+div.append(strong,small,edit,del);
+liste.appendChild(div);
+});
+document.getElementById("total").textContent=membres.length+" membre(s) enregistré(s)";
 }
-function ajouterResponsable(){
-ajouter('responsablesListe','nomResponsable','roleResponsable');
+
+function editMember(i){
+editIndex=i;
+document.getElementById("nom").value=membres[i].nom;
+document.getElementById("fonction").value=membres[i].fonction;
+window.scrollTo(0,0);
 }
-function ajouterChant(){
-ajouter('chantsListe','titreChant','compositeur');
+
+function deleteMember(i){
+if(confirm("Supprimer ce membre ?")){
+membres.splice(i,1);
+localStorage.setItem("fluki_membres",JSON.stringify(membres));
+render();
 }
-function ajouterReunion(){
-let v=lire('reunionsListe');
-v.push(titreReunion.value+' — '+dateReunion.value+' — '+detailsReunion.value);
-sauver('reunionsListe',v);actualiser();
 }
-function actualiser(){
-afficher('membresListe','membresListe');
-afficher('presenceListe','presenceListe');
-afficher('responsablesListe','responsablesListe');
-afficher('chantsListe','chantsListe');
-afficher('reunionsListe','reunionsListe');
-afficher('archivesListe','membresListe');
+
+function cancelEdit(){
+editIndex=-1;
+document.getElementById("nom").value="";
+document.getElementById("fonction").value="";
 }
-actualiser();
+
+render();
 </script>
 </body>
 </html>
