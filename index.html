@@ -4,21 +4,24 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123c2b">
 <title>FLUKI GROUPE CENTRAL</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f1f4f2;color:#17251d}
-header{background:#123c2b;color:white;padding:25px 15px;text-align:center}
-header h2{margin:0;font-size:21px}
-header p{margin:8px 0 0}
-main{padding:18px;max-width:600px;margin:auto}
-.card{background:white;padding:18px;margin:14px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
-button{background:#176b45;color:white;border:0;padding:14px;border-radius:8px;width:100%;font-size:16px;margin-top:10px}
-input{width:100%;padding:13px;margin:7px 0;border:1px solid #bbb;border-radius:7px}
-h3{color:#176b45}
-footer{text-align:center;padding:20px;color:#666;font-size:12px}
+body{margin:0;background:#f0f4f1;font-family:Arial;color:#18251e}
+header{background:#123c2b;color:white;padding:22px 15px;text-align:center}
+header h2{margin:0;font-size:20px}
+header p{margin:7px 0 0;font-size:13px}
+main{padding:15px;max-width:700px;margin:auto}
+.card{background:white;border-radius:12px;padding:17px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
+h3{color:#176b45;margin-top:0}
+input,select{width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:7px}
+button{background:#176b45;color:white;border:0;padding:13px;border-radius:8px;width:100%;margin:5px 0;font-size:15px}
+button.secondary{background:#52645a}
+.item{padding:10px;border-bottom:1px solid #eee}
+#dashboard{display:none}
+footer{text-align:center;padding:20px;color:#777;font-size:12px}
 </style>
 </head>
 <body>
@@ -28,44 +31,69 @@ footer{text-align:center;padding:20px;color:#666;font-size:12px}
 <p>Héritage du Saint-Esprit</p>
 </header>
 <main>
-<div class="card">
-<h3>Bienvenue</h3>
-<p>Plateforme de gestion technique et administrative du FLUKI Groupe Central de Likasi.</p>
-</div>
-<div class="card">
+<section id="login" class="card">
 <h3>Connexion responsable</h3>
-<input id="nom" placeholder="Nom du responsable">
-<input id="fonction" placeholder="Fonction">
-<input id="code" type="password" placeholder="Code personnel">
+<input id="identifiant" placeholder="Identifiant">
+<input id="motdepasse" type="password" placeholder="Mot de passe">
 <button onclick="connexion()">Se connecter</button>
-<p id="message"></p>
+<p id="erreur"></p>
+</section>
+
+<section id="dashboard">
+<div class="card">
+<h3>Tableau de bord</h3>
+<p id="bienvenue"></p>
 </div>
 <div class="card">
-<h3>Modules de gestion</h3>
-<button onclick="ouvrir('Membres')">Gestion des membres</button>
-<button onclick="ouvrir('Présences')">Présences et absences</button>
-<button onclick="ouvrir('Chansons')">Répertoire des chansons</button>
-<button onclick="ouvrir('Réunions')">Réunions</button>
-<button onclick="ouvrir('Archives')">Archives</button>
-<p id="module"></p>
+<h3>Administration</h3>
+<button onclick="module('Comptes')">Gestion des comptes</button>
+<button onclick="module('Membres')">Gestion des membres</button>
+<button onclick="module('Présences')">Présences et absences</button>
+<button onclick="module('Chansons')">Répertoire des chansons</button>
+<button onclick="module('Réunions')">Réunions et convocations</button>
+<button onclick="module('Archives')">Archives</button>
 </div>
+<div class="card" id="contenu">
+<h3>Espace de travail</h3>
+<p>Sélectionnez un module.</p>
+</div>
+<button class="secondary" onclick="deconnexion()">Déconnexion</button>
+</section>
 </main>
-<footer>Conçu pour FLUKI GROUPE CENTRAL DE LIKASI</footer>
+<footer>Conçu et développé pour FLUKI GROUPE CENTRAL DE LIKASI</footer>
 <script>
 function connexion(){
-let n=document.getElementById('nom').value;
-let f=document.getElementById('fonction').value;
-let c=document.getElementById('code').value;
-if(!n||!f||!c){
-document.getElementById('message').innerText="Veuillez remplir tous les champs.";
-return;
+let id=document.getElementById('identifiant').value.trim();
+let mdp=document.getElementById('motdepasse').value;
+if(id==='DTJONATHAN' && mdp==='FLUKI2027'){
+document.getElementById('login').style.display='none';
+document.getElementById('dashboard').style.display='block';
+document.getElementById('bienvenue').innerText='Bienvenue Jonathan Satshijing Muyey — Administrateur général';
+}else{
+document.getElementById('erreur').innerText='Identifiant ou mot de passe incorrect.';
 }
-localStorage.setItem('fluki_nom',n);
-localStorage.setItem('fluki_fonction',f);
-document.getElementById('message').innerText="Connexion locale enregistrée pour "+n;
 }
-function ouvrir(n){
-document.getElementById('module').innerText="Module "+n+" : préparation en cours.";
+function module(n){
+document.getElementById('contenu').innerHTML='<h3>'+n+'</h3><p>Module '+n+' sélectionné.</p><input placeholder="Nouvelle information"><button onclick="enregistrer(\''+n+'\')">Enregistrer</button><div id="liste"></div>';
+afficher(n);
+}
+function enregistrer(n){
+let champ=document.querySelector('#contenu input');
+let v=champ.value.trim();
+if(!v)return;
+let donnees=JSON.parse(localStorage.getItem('fluki_'+n)||'[]');
+donnees.push(v);
+localStorage.setItem('fluki_'+n,JSON.stringify(donnees));
+champ.value='';
+afficher(n);
+}
+function afficher(n){
+let donnees=JSON.parse(localStorage.getItem('fluki_'+n)||'[]');
+document.getElementById('liste').innerHTML=donnees.map((v,i)=>'<div class="item">'+(i+1)+'. '+v+'</div>').join('');
+}
+function deconnexion(){
+document.getElementById('dashboard').style.display='none';
+document.getElementById('login').style.display='block';
 }
 </script>
 </body>
