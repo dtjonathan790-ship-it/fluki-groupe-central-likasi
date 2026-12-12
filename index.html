@@ -9,19 +9,20 @@
 <title>FLUKI GROUPE CENTRAL</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f0f4f1;font-family:Arial;color:#18251e}
-header{background:#123c2b;color:white;padding:22px 15px;text-align:center}
+body{margin:0;background:#eef3ef;font-family:Arial;color:#17251d}
+header{background:#123c2b;color:white;text-align:center;padding:22px 12px}
 header h2{margin:0;font-size:20px}
-header p{margin:7px 0 0;font-size:13px}
-main{padding:15px;max-width:700px;margin:auto}
-.card{background:white;border-radius:12px;padding:17px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
-h3{color:#176b45;margin-top:0}
+header p{margin:7px}
+main{max-width:700px;margin:auto;padding:14px}
+.card{background:white;padding:17px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 7px #0001}
+h3{color:#176b45}
 input,select{width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:7px}
-button{background:#176b45;color:white;border:0;padding:13px;border-radius:8px;width:100%;margin:5px 0;font-size:15px}
-button.secondary{background:#52645a}
-.item{padding:10px;border-bottom:1px solid #eee}
-#dashboard{display:none}
-footer{text-align:center;padding:20px;color:#777;font-size:12px}
+button{width:100%;padding:13px;margin:5px 0;border:0;border-radius:8px;background:#176b45;color:white;font-size:15px}
+.danger{background:#a83232}
+.secondary{background:#52645a}
+.item{padding:12px;border-bottom:1px solid #ddd}
+#app{display:none}
+small{color:#777}
 </style>
 </head>
 <body>
@@ -32,68 +33,124 @@ footer{text-align:center;padding:20px;color:#777;font-size:12px}
 </header>
 <main>
 <section id="login" class="card">
-<h3>Connexion responsable</h3>
+<h3>Connexion</h3>
 <input id="identifiant" placeholder="Identifiant">
-<input id="motdepasse" type="password" placeholder="Mot de passe">
+<input id="password" type="password" placeholder="Mot de passe">
 <button onclick="connexion()">Se connecter</button>
-<p id="erreur"></p>
+<p id="message"></p>
 </section>
 
-<section id="dashboard">
+<section id="app">
 <div class="card">
 <h3>Tableau de bord</h3>
-<p id="bienvenue"></p>
+<p id="profil"></p>
 </div>
+
+<div id="admin" class="card" style="display:none">
+<h3>Administration des comptes</h3>
+<input id="nom" placeholder="Nom complet">
+<select id="fonction">
+<option value="">Choisir la fonction</option>
+<option>Président urbain</option>
+<option>Secrétaire urbain</option>
+<option>Trésorier urbain</option>
+<option>DT urbain</option>
+<option>DTA urbain</option>
+<option>Responsable de commission</option>
+</select>
+<input id="nouvelID" placeholder="Identifiant du responsable">
+<input id="nouveauMDP" type="password" placeholder="Code personnel">
+<button onclick="creerCompte()">Créer le compte</button>
+<div id="comptes"></div>
+</div>
+
 <div class="card">
-<h3>Administration</h3>
-<button onclick="module('Comptes')">Gestion des comptes</button>
-<button onclick="module('Membres')">Gestion des membres</button>
-<button onclick="module('Présences')">Présences et absences</button>
-<button onclick="module('Chansons')">Répertoire des chansons</button>
-<button onclick="module('Réunions')">Réunions et convocations</button>
-<button onclick="module('Archives')">Archives</button>
+<h3>Modules de gestion</h3>
+<button onclick="ouvrir('Membres')">Membres</button>
+<button onclick="ouvrir('Présences')">Présences et absences</button>
+<button onclick="ouvrir('Chansons')">Répertoire des chansons</button>
+<button onclick="ouvrir('Réunions')">Réunions et convocations</button>
+<button onclick="ouvrir('Archives')">Archives</button>
 </div>
-<div class="card" id="contenu">
+
+<div class="card" id="zone">
 <h3>Espace de travail</h3>
-<p>Sélectionnez un module.</p>
+<p>Choisissez un module.</p>
 </div>
 <button class="secondary" onclick="deconnexion()">Déconnexion</button>
 </section>
 </main>
-<footer>Conçu et développé pour FLUKI GROUPE CENTRAL DE LIKASI</footer>
+<footer><small>FLUKI GROUPE CENTRAL DE LIKASI</small></footer>
+
 <script>
+const cle='fluki_comptes_v2';
+let comptes=JSON.parse(localStorage.getItem(cle)||'[]');
+if(!comptes.some(c=>c.id==='DTJONATHAN')){
+comptes.push({nom:'Jonathan Satshijing Muyey',fonction:'Administrateur général',id:'DTJONATHAN',mdp:'FLUKI2027',admin:true});
+sauver();
+}
+let utilisateur=null;
+
+function sauver(){
+localStorage.setItem(cle,JSON.stringify(comptes));
+}
 function connexion(){
 let id=document.getElementById('identifiant').value.trim();
-let mdp=document.getElementById('motdepasse').value;
-if(id==='DTJONATHAN' && mdp==='FLUKI2027'){
+let mdp=document.getElementById('password').value;
+let c=comptes.find(x=>x.id===id&&x.mdp===mdp);
+if(!c){
+document.getElementById('message').innerText='Identifiant ou mot de passe incorrect.';
+return;
+}
+utilisateur=c;
 document.getElementById('login').style.display='none';
-document.getElementById('dashboard').style.display='block';
-document.getElementById('bienvenue').innerText='Bienvenue Jonathan Satshijing Muyey — Administrateur général';
-}else{
-document.getElementById('erreur').innerText='Identifiant ou mot de passe incorrect.';
+document.getElementById('app').style.display='block';
+document.getElementById('profil').innerText=c.nom+' — '+c.fonction;
+document.getElementById('admin').style.display=c.admin?'block':'none';
+if(c.admin)afficherComptes();
+}
+function creerCompte(){
+if(!utilisateur?.admin)return;
+let nom=document.getElementById('nom').value.trim();
+let fonction=document.getElementById('fonction').value;
+let id=document.getElementById('nouvelID').value.trim();
+let mdp=document.getElementById('nouveauMDP').value;
+if(!nom||!fonction||!id||!mdp){alert('Remplissez tous les champs.');return;}
+if(comptes.some(c=>c.id===id)){alert('Cet identifiant existe déjà.');return;}
+comptes.push({nom,fonction,id,mdp,admin:false});
+sauver();
+afficherComptes();
+alert('Compte créé.');
+}
+function afficherComptes(){
+document.getElementById('comptes').innerHTML='<h3>Comptes enregistrés</h3>'+comptes.map((c,i)=>'<div class="item">'+c.nom+'<br><small>'+c.fonction+' — '+c.id+'</small>'+(c.admin?'':'<button class="danger" onclick="supprimerCompte('+i+')">Supprimer</button>')+'</div>').join('');
+}
+function supprimerCompte(i){
+if(!utilisateur?.admin||comptes[i]?.admin)return;
+if(confirm('Supprimer ce compte ?')){
+comptes.splice(i,1);
+sauver();
+afficherComptes();
 }
 }
-function module(n){
-document.getElementById('contenu').innerHTML='<h3>'+n+'</h3><p>Module '+n+' sélectionné.</p><input placeholder="Nouvelle information"><button onclick="enregistrer(\''+n+'\')">Enregistrer</button><div id="liste"></div>';
-afficher(n);
+function ouvrir(n){
+let data=JSON.parse(localStorage.getItem('fluki_data_'+n)||'[]');
+document.getElementById('zone').innerHTML='<h3>'+n+'</h3><input id="info" placeholder="Nouvelle information"><button onclick="ajouter(\''+n+'\')">Enregistrer</button><div id="liste">'+data.map((x,i)=>'<div class="item">'+(i+1)+'. '+x+'</div>').join('')+'</div>';
 }
-function enregistrer(n){
-let champ=document.querySelector('#contenu input');
+function ajouter(n){
+let champ=document.getElementById('info');
 let v=champ.value.trim();
 if(!v)return;
-let donnees=JSON.parse(localStorage.getItem('fluki_'+n)||'[]');
-donnees.push(v);
-localStorage.setItem('fluki_'+n,JSON.stringify(donnees));
-champ.value='';
-afficher(n);
-}
-function afficher(n){
-let donnees=JSON.parse(localStorage.getItem('fluki_'+n)||'[]');
-document.getElementById('liste').innerHTML=donnees.map((v,i)=>'<div class="item">'+(i+1)+'. '+v+'</div>').join('');
+let data=JSON.parse(localStorage.getItem('fluki_data_'+n)||'[]');
+data.push(v);
+localStorage.setItem('fluki_data_'+n,JSON.stringify(data));
+ouvrir(n);
 }
 function deconnexion(){
-document.getElementById('dashboard').style.display='none';
+utilisateur=null;
+document.getElementById('app').style.display='none';
 document.getElementById('login').style.display='block';
+document.getElementById('password').value='';
 }
 </script>
 </body>
