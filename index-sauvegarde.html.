@@ -1,0 +1,528 @@
+
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLUKI GROUPE CENTRAL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#eef2f7;color:#17233b}
+header{background:#123d70;color:white;padding:18px;text-align:center}
+main{max-width:700px;margin:15px auto;padding:10px}
+.card{background:white;padding:16px;border-radius:12px;margin-bottom:13px;box-shadow:0 2px 8px #0001}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd3df;border-radius:7px;font-size:16px}
+button{background:#123d70;color:white;border:0;border-radius:7px;padding:12px;margin:4px;cursor:pointer}
+.secondary{background:#52657c}
+.hidden{display:none!important}
+.menu button{width:100%;text-align:left}
+.item{border-bottom:1px solid #ddd;padding:12px 5px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tabs button{flex:1}
+.chatbox{height:320px;overflow-y:auto;background:#edf3f7;padding:10px;border-radius:9px}
+.bubble{background:white;border-radius:12px;padding:10px;margin:8px 0;max-width:85%;overflow-wrap:anywhere}
+.mine{background:#d7f5df;margin-left:auto}
+.bubble small{display:block;margin-top:5px}
+.chatinput{display:flex;gap:5px}
+.chatinput textarea{flex:1;min-width:0;height:48px;resize:none}
+.chatinput button{height:48px}
+small{color:#65758b}
+</style>
+</head>
+<body>
+
+<header>
+<h2>FLUKI GROUPE CENTRAL</h2>
+<div>Direction Urbaine de Likasi</div>
+<p>Héritage du Saint-Esprit</p>
+</header>
+
+<main>
+<section id="connexion" class="card">
+<h3>Connexion des membres</h3>
+<input id="telephone" placeholder="Téléphone (243XXXXXXXXX)">
+<input id="motdepasse" type="password" placeholder="Mot de passe">
+<button onclick="connexion()">Se connecter</button>
+<p id="erreur"></p>
+</section>
+
+<section id="application" class="hidden">
+<div class="card">
+<h3 id="bienvenue"></h3>
+<p id="profil"></p>
+<button class="secondary" onclick="deconnexion()">Déconnexion</button>
+</div>
+
+<div class="card menu" id="menuPrincipal">
+<h3>Menu principal</h3>
+<button onclick="ouvrir('communication')">💬 Communication</button>
+<button onclick="ouvrir('membres')">👥 Gestion des membres</button>
+<button onclick="ouvrir('partitions')">🎼 Partitions</button>
+<button onclick="ouvrir('programmes')">📅 Programmes</button>
+<button onclick="ouvrir('urgences')">🚨 Urgences</button>
+<button onclick="ouvrir('direction')">🎵 Direction technique</button>
+</div>
+
+<section id="communication" class="card hidden">
+<h3>FLUKI MESSAGERIE</h3>
+<div class="tabs">
+<button onclick="onglet('groupes')">Groupes</button>
+<button onclick="onglet('contacts')">Contacts</button>
+<button onclick="onglet('discussions')">Discussions</button>
+</div>
+
+<div id="ongroupes">
+<h3>Mes groupes</h3>
+<div id="listeGroupes"></div>
+<div id="creationGroupe" class="hidden">
+<h4>Créer un groupe</h4>
+<input id="nomGroupe" placeholder="Nom du groupe">
+<label>Choisir les membres :</label>
+<select id="membresGroupe" multiple size="6"></select>
+<button onclick="creerGroupe()">Créer le groupe</button>
+</div>
+</div>
+
+<div id="oncontacts" class="hidden">
+<h3>Contacts FLUKI</h3>
+<div id="listeContacts"></div>
+</div>
+
+<div id="ondiscussions" class="hidden">
+<h3>Discussions privées</h3>
+<div id="listeDiscussions"></div>
+</div>
+
+<div id="zoneChat" class="hidden">
+<button class="secondary" onclick="fermerChat()">← Retour</button>
+<h3 id="titreChat">Conversation</h3>
+<div id="messagesChat" class="chatbox"></div>
+<div class="chatinput">
+<textarea id="texteChat" placeholder="Écrire un message..."></textarea>
+<button onclick="envoyerChat()">Envoyer</button>
+</div>
+</div>
+</section>
+
+<section id="membres" class="card hidden">
+<h3>Gestion des membres</h3>
+<div id="listeMembres"></div>
+</section>
+
+<section id="partitions" class="card hidden">
+<h3>Partitions FLUKI</h3>
+<div id="listePartitions"></div>
+</section>
+
+<section id="programmes" class="card hidden">
+<h3>Programmes techniques</h3>
+<div id="listeProgrammes"></div>
+</section>
+
+<section id="urgences" class="card hidden">
+<h3>Messages urgents</h3>
+<div id="listeUrgences"></div>
+<textarea id="urgence" placeholder="Écrire une urgence..."></textarea>
+<button onclick="envoyerUrgence()">Publier l'urgence</button>
+</section>
+
+<section id="direction" class="card hidden">
+<h3>Direction technique</h3>
+<p>Supervision technique du FLUKI Groupe Central de Likasi.</p>
+<div id="infosDirection"></div>
+</section>
+</section>
+</main>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+getFirestore,doc,getDoc,collection,addDoc,onSnapshot,
+query,orderBy,serverTimestamp,where,setDoc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyB3T8rt414Fbq6bbmOK0Cwqlvv6rpQr9sk",
+authDomain:"fluki-groupe-central.firebaseapp.com",
+projectId:"fluki-groupe-central",
+storageBucket:"fluki-groupe-central.firebasestorage.app",
+messagingSenderId:"886926668977",
+appId:"1:886926668977:web:7da69dd1f72afc53fe9e90"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+let utilisateur=null;
+let monProfil=null;
+let membresCache=[];
+let chatId=null;
+let typeChat=null;
+let stopChat=null;
+let ecoutes=[];
+let stopGroupes=null;
+let stopDiscussions=null;
+
+function emailTelephone(numero){
+let n=numero.replace(/\D/g,"");
+if(n.startsWith("0"))n="243"+n.substring(1);
+if(!n.startsWith("243"))n="243"+n;
+return n+"@fluki-groupe-central.firebaseapp.com";
+}
+
+function securiser(v){
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function arreterEcoutes(){
+ecoutes.forEach(f=>f());
+ecoutes=[];
+if(stopChat){stopChat();stopChat=null;}
+if(stopGroupes){stopGroupes();stopGroupes=null;}
+if(stopDiscussions){stopDiscussions();stopDiscussions=null;}
+}
+
+window.connexion=async()=>{
+const tel=document.getElementById("telephone").value.trim();
+const mdp=document.getElementById("motdepasse").value;
+const erreur=document.getElementById("erreur");
+erreur.textContent="Connexion en cours...";
+try{
+await signInWithEmailAndPassword(auth,emailTelephone(tel),mdp);
+erreur.textContent="";
+}catch(e){
+erreur.textContent="Connexion impossible. Vérifiez le numéro et le mot de passe.";
+}
+};
+
+onAuthStateChanged(auth,async user=>{
+arreterEcoutes();
+utilisateur=null;
+monProfil=null;
+
+if(!user){
+document.getElementById("connexion").classList.remove("hidden");
+document.getElementById("application").classList.add("hidden");
+return;
+}
+
+try{
+const snap=await getDoc(doc(db,"membres",user.uid));
+if(!snap.exists())throw Error("Profil introuvable");
+
+const profil=snap.data();
+if(profil.statut!=="actif")throw Error("Compte désactivé");
+
+utilisateur=user;
+monProfil=profil;
+
+document.getElementById("connexion").classList.add("hidden");
+document.getElementById("application").classList.remove("hidden");
+document.getElementById("bienvenue").textContent="Bienvenue "+profil.nom;
+document.getElementById("profil").textContent=
+"Rôle : "+(profil.role||"Membre")+" | Partition : "+(profil.partition||"Non définie");
+
+document.getElementById("infosDirection").textContent=
+"Responsable : "+(profil.nom||"Direction technique");
+
+document.getElementById("creationGroupe").classList.toggle(
+"hidden",profil.peutCreerGroupes!==true
+);
+
+chargerMembres();
+chargerGroupes();
+chargerDiscussions();
+chargerProgrammes();
+chargerUrgences();
+chargerPartitions();
+
+}catch(e){
+await signOut(auth);
+document.getElementById("erreur").textContent=e.message;
+}
+});
+
+window.deconnexion=async()=>{
+arreterEcoutes();
+await signOut(auth);
+};
+
+window.ouvrir=id=>{
+fermerChat();
+document.querySelectorAll("#application section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+document.getElementById("menuPrincipal").classList.remove("hidden");
+};
+
+window.onglet=id=>{
+["groupes","contacts","discussions"].forEach(n=>{
+document.getElementById("on"+n).classList.toggle("hidden",n!==id);
+});
+fermerChat();
+};
+
+function chargerMembres(){
+const stop=onSnapshot(collection(db,"membres"),snap=>{
+membresCache=[];
+snap.forEach(d=>{
+const m=d.data();
+if(m.statut==="actif")membresCache.push({id:d.id,...m});
+});
+
+const contacts=document.getElementById("listeContacts");
+const select=document.getElementById("membresGroupe");
+contacts.innerHTML="";
+select.innerHTML="";
+
+membresCache.forEach(m=>{
+if(m.id===utilisateur.uid)return;
+contacts.innerHTML+=`
+<div class="item">
+<b>${securiser(m.nom)}</b><br>
+<small>${securiser(m.role||"Membre")}</small><br>
+<button onclick="ouvrirPrive('${m.id}')">Envoyer un message</button>
+</div>`;
+select.innerHTML+=`<option value="${securiser(m.id)}">${securiser(m.nom)} - ${securiser(m.role||"Membre")}</option>`;
+});
+
+const zone=document.getElementById("listeMembres");
+zone.innerHTML="";
+membresCache.forEach(m=>{
+zone.innerHTML+=`<div class="item"><b>${securiser(m.nom)}</b><br>
+<small>${securiser(m.role)} – ${securiser(m.partition)} – ${securiser(m.statut)}</small></div>`;
+});
+});
+ecoutes.push(stop);
+}
+
+function chargerGroupes(){
+const q=query(collection(db,"groupes"),
+where("membres","array-contains",utilisateur.uid));
+
+stopGroupes=onSnapshot(q,snap=>{
+const zone=document.getElementById("listeGroupes");
+zone.innerHTML="";
+snap.forEach(d=>{
+const g=d.data();
+const nom=securiser(g.nom).replace(/'/g,"&#39;");
+zone.innerHTML+=`
+<div class="item">
+<b>👥 ${securiser(g.nom)}</b><br>
+<small>${(g.membres||[]).length} membres</small><br>
+<button onclick="ouvrirGroupe('${d.id}')">Ouvrir</button>
+</div>`;
+});
+if(!snap.size)zone.textContent="Aucun groupe pour le moment.";
+},e=>console.error(e));
+}
+
+function chargerDiscussions(){
+const q=query(collection(db,"conversations"),
+where("participants","array-contains",utilisateur.uid));
+
+stopDiscussions=onSnapshot(q,snap=>{
+const zone=document.getElementById("listeDiscussions");
+zone.innerHTML="";
+snap.forEach(d=>{
+const c=d.data();
+const autre=(c.participants||[]).find(id=>id!==utilisateur.uid);
+const m=membresCache.find(x=>x.id===autre);
+zone.innerHTML+=`
+<div class="item">
+<b>💬 ${securiser(m?.nom||"Membre")}</b><br>
+<button onclick="ouvrirPrive('${autre}')">Ouvrir la discussion</button>
+</div>`;
+});
+if(!snap.size)zone.textContent="Aucune discussion privée.";
+},e=>console.error(e));
+}
+
+window.ouvrirPrive=async autreUid=>{
+if(!autreUid||autreUid===utilisateur.uid)return;
+
+const participants=[utilisateur.uid,autreUid].sort();
+const id=participants.join("_");
+const autre=membresCache.find(m=>m.id===autreUid);
+
+try{
+await setDoc(doc(db,"conversations",id),{
+participants:participants,
+date:serverTimestamp()
+},{merge:true});
+
+ouvrirChat(id,"privé",autre?.nom||"Membre");
+}catch(e){
+alert("Impossible d'ouvrir cette discussion : "+e.message);
+}
+};
+
+window.ouvrirGroupe=async id=>{
+try{
+const snap=await getDoc(doc(db,"groupes",id));
+if(!snap.exists())return alert("Groupe introuvable.");
+
+const g=snap.data();
+if(!(g.membres||[]).includes(utilisateur.uid))
+return alert("Vous ne faites pas partie de ce groupe.");
+
+ouvrirChat(id,"groupe",g.nom);
+}catch(e){
+alert("Erreur : "+e.message);
+}
+};
+
+function ouvrirChat(id,type,titre){
+if(stopChat){stopChat();stopChat=null;}
+
+chatId=id;
+typeChat=type;
+
+document.getElementById("zoneChat").classList.remove("hidden");
+document.getElementById("ongroupes").classList.add("hidden");
+document.getElementById("oncontacts").classList.add("hidden");
+document.getElementById("ondiscussions").classList.add("hidden");
+
+document.getElementById("titreChat").textContent=titre;
+document.getElementById("messagesChat").innerHTML="Chargement...";
+
+const chemin=collection(db,
+type==="groupe"?"groupes/"+id+"/messages":"conversations/"+id+"/messages");
+
+stopChat=onSnapshot(query(chemin,orderBy("date","asc")),snap=>{
+const zone=document.getElementById("messagesChat");
+zone.innerHTML="";
+snap.forEach(d=>{
+const m=d.data();
+const moi=m.uid===utilisateur.uid;
+const heure=m.date?.toDate?.().toLocaleString("fr-FR")||"";
+zone.innerHTML+=`
+<div class="bubble ${moi?"mine":""}">
+<b>${securiser(m.auteur)}</b><br>
+${securiser(m.contenu)}
+<small>${securiser(heure)}</small>
+</div>`;
+});
+zone.scrollTop=zone.scrollHeight;
+},e=>{
+document.getElementById("messagesChat").textContent=
+"Erreur de chargement des messages : "+e.message;
+});
+}
+
+window.fermerChat=()=>{
+if(stopChat){stopChat();stopChat=null;}
+chatId=null;
+document.getElementById("zoneChat").classList.add("hidden");
+document.getElementById("ongroupes").classList.remove("hidden");
+};
+
+window.envoyerChat=async()=>{
+const zone=document.getElementById("texteChat");
+const contenu=zone.value.trim();
+if(!contenu||!chatId)return;
+
+const id=chatId;
+const type=typeChat;
+zone.disabled=true;
+
+try{
+const chemin=collection(db,
+type==="groupe"?"groupes/"+id+"/messages":"conversations/"+id+"/messages");
+
+await addDoc(chemin,{
+uid:utilisateur.uid,
+auteur:monProfil.nom,
+contenu:contenu,
+date:serverTimestamp()
+});
+zone.value="";
+}catch(e){
+alert("Message non envoyé : "+e.message);
+}
+zone.disabled=false;
+zone.focus();
+};
+
+window.creerGroupe=async()=>{
+if(monProfil.peutCreerGroupes!==true)
+return alert("Seul le Comité est autorisé à créer des groupes.");
+
+const nom=document.getElementById("nomGroupe").value.trim();
+const select=document.getElementById("membresGroupe");
+const membres=Array.from(select.selectedOptions).map(o=>o.value);
+
+if(!nom)return alert("Donnez un nom au groupe.");
+
+if(!membres.includes(utilisateur.uid))membres.push(utilisateur.uid);
+
+try{
+await addDoc(collection(db,"groupes"),{
+nom:nom,
+membres:membres,
+createur:utilisateur.uid,
+date:serverTimestamp()
+});
+document.getElementById("nomGroupe").value="";
+alert("Groupe créé avec succès.");
+}catch(e){
+alert("Création impossible : "+e.message);
+}
+};
+
+function chargerPartitions(){
+const noms=["FLÛTE 1","FLÛTE 2","FLÛTE 3","FLÛTE 4","BATTERIE"];
+document.getElementById("listePartitions").innerHTML=
+noms.map(n=>`<div class="item">${n}</div>`).join("");
+}
+
+function chargerProgrammes(){
+const stop=onSnapshot(collection(db,"programmes"),snap=>{
+const zone=document.getElementById("listeProgrammes");
+zone.innerHTML="";
+snap.forEach(d=>{
+const p=d.data();
+zone.innerHTML+=`<div class="item"><b>${securiser(p.titre)}</b><br>${securiser(p.description)}</div>`;
+});
+});
+ecoutes.push(stop);
+}
+
+function chargerUrgences(){
+const stop=onSnapshot(collection(db,"urgences"),snap=>{
+const zone=document.getElementById("listeUrgences");
+zone.innerHTML="";
+snap.forEach(d=>{
+const u=d.data();
+zone.innerHTML+=`<div class="item">🚨 ${securiser(u.contenu)}</div>`;
+});
+});
+ecoutes.push(stop);
+}
+
+window.envoyerUrgence=async()=>{
+const contenu=document.getElementById("urgence").value.trim();
+if(!contenu)return;
+try{
+await addDoc(collection(db,"urgences"),{
+contenu:contenu,
+auteur:monProfil.nom,
+date:serverTimestamp()
+});
+document.getElementById("urgence").value="";
+}catch(e){
+alert("Erreur : "+e.message);
+}
+};
+</script>
+</body>
+</html>
