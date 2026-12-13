@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -21,6 +22,20 @@ h3{color:#123d70}
 button{background:#123d70;color:white;border:0;border-radius:8px;padding:12px;margin:5px 0;cursor:pointer}
 .back{background:#555}
 footer{text-align:center;padding:20px;color:#777;font-size:12px}
+
+.formulaire input,.formulaire select,.formulaire textarea{
+width:100%;padding:12px;margin:7px 0;
+border:1px solid #ccc;border-radius:8px;font-size:15px;
+}
+.carte{
+background:#f1f4f9;padding:13px;margin:12px 0;
+border-radius:10px;border-left:4px solid #123d70;
+}
+.carte p{line-height:1.5}
+.action{display:flex;gap:8px;flex-wrap:wrap}
+.supprimer{background:#a52626}
+.modifier{background:#397044}
+.info{background:#e5efff;padding:12px;border-radius:8px}
 </style>
 </head>
 
@@ -94,12 +109,209 @@ document.getElementById("menu").style.display="none";
 document.getElementById("panel").style.display="block";
 document.getElementById("titre").textContent=
 id.charAt(0).toUpperCase()+id.slice(1);
+
+if(id==="groupe"){
+afficherCalendrier();
+}else{
 document.getElementById("contenu").textContent=rubriques[id];
+}
 }
 
 function retour(){
 document.getElementById("panel").style.display="none";
 document.getElementById("menu").style.display="grid";
+}
+
+const CLE="fluki_groupe_central_activites";
+
+function lireActivites(){
+try{
+return JSON.parse(localStorage.getItem(CLE)||"[]");
+}catch(e){
+return [];
+}
+}
+
+function sauvegarderActivites(data){
+localStorage.setItem(CLE,JSON.stringify(data));
+}
+
+function afficherCalendrier(){
+
+const contenu=document.getElementById("contenu");
+
+contenu.innerHTML=`
+<h3>📅 CALENDRIER DES ACTIVITÉS</h3>
+
+<div class="info">
+Bienvenue dans le calendrier des activités du Groupe central.
+Programmez et suivez les activités officielles.
+</div>
+
+<form class="formulaire" id="formActivite">
+
+<input id="nomActivite" placeholder="Nom de l'activité" required>
+
+<select id="typeActivite" required>
+<option value="">Type d'activité</option>
+<option>Répétition</option>
+<option>Réunion</option>
+<option>Concert</option>
+<option>Production</option>
+<option>Culte</option>
+<option>Accueil officiel</option>
+<option>Autre</option>
+</select>
+
+<label>Date de l'activité</label>
+<input type="date" id="dateActivite" required>
+
+<label>Heure</label>
+<input type="time" id="heureActivite" required>
+
+<input id="lieuActivite" placeholder="Lieu de l'activité" required>
+
+<input id="responsableActivite" placeholder="Responsable">
+
+<textarea id="descriptionActivite" placeholder="Description et observations"></textarea>
+
+<button type="submit" id="boutonEnregistrer">
+Enregistrer l'activité
+</button>
+
+</form>
+
+<hr>
+
+<h3>📋 Activités programmées</h3>
+<div id="listeActivites"></div>
+`;
+
+document.getElementById("formActivite")
+.addEventListener("submit",enregistrerActivite);
+
+afficherListe();
+}
+
+function enregistrerActivite(e){
+
+e.preventDefault();
+
+const activites=lireActivites();
+
+const activite={
+id:Date.now(),
+nom:document.getElementById("nomActivite").value.trim(),
+type:document.getElementById("typeActivite").value,
+date:document.getElementById("dateActivite").value,
+heure:document.getElementById("heureActivite").value,
+lieu:document.getElementById("lieuActivite").value.trim(),
+responsable:document.getElementById("responsableActivite").value.trim(),
+description:document.getElementById("descriptionActivite").value.trim()
+};
+
+if(!activite.nom||!activite.date){
+alert("Veuillez remplir les informations obligatoires.");
+return;
+}
+
+activites.push(activite);
+
+sauvegarderActivites(activites);
+
+document.getElementById("formActivite").reset();
+
+afficherListe();
+
+alert("Activité enregistrée avec succès !");
+}
+
+function afficherListe(){
+
+const liste=document.getElementById("listeActivites");
+if(!liste)return;
+
+const activites=lireActivites().sort((a,b)=>
+(a.date+a.heure).localeCompare(b.date+b.heure)
+);
+
+liste.innerHTML="";
+
+if(activites.length===0){
+liste.textContent="Aucune activité programmée.";
+return;
+}
+
+activites.forEach(a=>{
+
+const carte=document.createElement("div");
+carte.className="carte";
+
+const titre=document.createElement("h3");
+titre.textContent="📌 "+a.nom;
+
+const details=document.createElement("p");
+details.textContent=
+"Type : "+a.type+
+"\nDate : "+a.date+
+"\nHeure : "+a.heure+
+"\nLieu : "+a.lieu+
+"\nResponsable : "+a.responsable+
+"\nDescription : "+a.description;
+details.style.whiteSpace="pre-line";
+
+const actions=document.createElement("div");
+actions.className="action";
+
+const modifier=document.createElement("button");
+modifier.className="modifier";
+modifier.textContent="Modifier";
+modifier.onclick=()=>modifierActivite(a.id);
+
+const supprimer=document.createElement("button");
+supprimer.className="supprimer";
+supprimer.textContent="Supprimer";
+supprimer.onclick=()=>supprimerActivite(a.id);
+
+actions.append(modifier,supprimer);
+carte.append(titre,details,actions);
+liste.appendChild(carte);
+
+});
+}
+
+function modifierActivite(id){
+
+const activites=lireActivites();
+const a=activites.find(x=>x.id===id);
+
+if(!a)return;
+
+document.getElementById("nomActivite").value=a.nom;
+document.getElementById("typeActivite").value=a.type;
+document.getElementById("dateActivite").value=a.date;
+document.getElementById("heureActivite").value=a.heure;
+document.getElementById("lieuActivite").value=a.lieu;
+document.getElementById("responsableActivite").value=a.responsable;
+document.getElementById("descriptionActivite").value=a.description;
+
+activites.splice(activites.findIndex(x=>x.id===id),1);
+sauvegarderActivites(activites);
+
+document.getElementById("formActivite")
+.scrollIntoView({behavior:"smooth"});
+
+}
+
+function supprimerActivite(id){
+
+if(!confirm("Voulez-vous supprimer cette activité ?"))return;
+
+const activites=lireActivites().filter(a=>a.id!==id);
+
+sauvegarderActivites(activites);
+afficherListe();
+
 }
 
 </script>
