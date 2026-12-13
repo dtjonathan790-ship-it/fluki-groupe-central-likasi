@@ -6,7 +6,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FLUKI GROUPE CENTRAL</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#f1f3f7;color:#17233b}
@@ -17,63 +16,48 @@ main{padding:15px}
 h3{color:#123d70}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .item{background:white;padding:20px 10px;border-radius:12px;text-align:center;box-shadow:0 2px 7px #0002;border:1px solid #ddd;cursor:pointer;font-weight:bold}
-.item:active{background:#dceaff}
 .panel{display:none;background:white;padding:18px;border-radius:12px;margin-top:15px}
 button{background:#123d70;color:white;border:0;border-radius:8px;padding:12px;margin:5px 0;cursor:pointer}
 .back{background:#555}
 footer{text-align:center;padding:20px;color:#777;font-size:12px}
-
 .formulaire input,.formulaire select,.formulaire textarea{
-width:100%;padding:12px;margin:7px 0;
-border:1px solid #ccc;border-radius:8px;font-size:15px;
+width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font-size:15px
 }
-.carte{
-background:#f1f4f9;padding:13px;margin:12px 0;
-border-radius:10px;border-left:4px solid #123d70;
-}
-.carte p{line-height:1.5}
+.carte{background:#f1f4f9;padding:13px;margin:12px 0;border-radius:10px;border-left:4px solid #123d70}
+.carte p{line-height:1.5;white-space:pre-line}
 .action{display:flex;gap:8px;flex-wrap:wrap}
 .supprimer{background:#a52626}
 .modifier{background:#397044}
 .info{background:#e5efff;padding:12px;border-radius:8px}
+input,select,textarea{font:inherit}
+#etatFirebase{font-size:12px;color:white;margin-top:8px}
 </style>
 </head>
-
 <body>
 
 <header>
 <h2>FLUKI GROUPE CENTRAL</h2>
-<p>Direction Urbaine de Likasi</p>
+<p>Présidence urbaine de Likasi</p>
 <p>Héritage du Saint-Esprit</p>
+<div id="etatFirebase">Connexion à Firebase...</div>
 </header>
 
 <main>
 <h3>MENU PRINCIPAL</h3>
 
 <div class="menu" id="menu">
-
 <div class="item" onclick="ouvrir('membres')">👥<br>Membres</div>
-
 <div class="item" onclick="ouvrir('direction')">🏛️<br>Présidence urbaine</div>
-
 <div class="item" onclick="ouvrir('technique')">🎼<br>Direction technique</div>
-
 <div class="item" onclick="ouvrir('secretariat')">📝<br>Secrétariat</div>
-
 <div class="item" onclick="ouvrir('tresorerie')">💰<br>Trésorerie</div>
-
 <div class="item" onclick="ouvrir('comite')">🎵<br>Comité technique</div>
-
 <div class="item" onclick="ouvrir('groupe')">🎶<br>Groupe central</div>
-
 <div class="item" onclick="ouvrir('repetitions')">📅<br>Répétitions et présences</div>
-
 <div class="item" onclick="ouvrir('musique')">🎼<br>Partitions et répertoire musical</div>
-
+<div class="item" onclick="ouvrir('communication')">💬<br>Communication</div>
 <div class="item" onclick="ouvrir('archives')">📁<br>Archives</div>
-
 <div class="item" onclick="ouvrir('parametres')">⚙️<br>Paramètres</div>
-
 </div>
 
 <div class="panel" id="panel">
@@ -81,7 +65,6 @@ border-radius:10px;border-left:4px solid #123d70;
 <div id="contenu"></div>
 <button class="back" onclick="retour()">← Retour au menu</button>
 </div>
-
 </main>
 
 <footer>
@@ -89,7 +72,6 @@ Conçu et développé par Jonathan Satshijing M.
 </footer>
 
 <script>
-
 const rubriques={
 membres:"Gestion des membres et inscriptions",
 direction:"Présidence urbaine et ses responsabilités",
@@ -97,7 +79,6 @@ technique:"Direction technique et responsables musicaux",
 secretariat:"Documents et correspondances",
 tresorerie:"Gestion financière et cotisations",
 comite:"Organisation du comité technique",
-groupe:"Activités du groupe central",
 repetitions:"Calendrier et présences aux répétitions",
 musique:"Partitions et répertoire musical",
 archives:"Documents et archives",
@@ -108,13 +89,12 @@ function ouvrir(id){
 document.getElementById("menu").style.display="none";
 document.getElementById("panel").style.display="block";
 document.getElementById("titre").textContent=
+id==="communication"?"Communication FLUKI":
 id.charAt(0).toUpperCase()+id.slice(1);
 
-if(id==="groupe"){
-afficherCalendrier();
-}else{
-document.getElementById("contenu").textContent=rubriques[id];
-}
+if(id==="groupe") afficherCalendrier();
+else if(id==="communication") afficherCommunication();
+else document.getElementById("contenu").textContent=rubriques[id];
 }
 
 function retour(){
@@ -122,85 +102,36 @@ document.getElementById("panel").style.display="none";
 document.getElementById("menu").style.display="grid";
 }
 
-const CLE="fluki_groupe_central_activites";
-
-function lireActivites(){
-try{
-return JSON.parse(localStorage.getItem(CLE)||"[]");
-}catch(e){
-return [];
-}
-}
-
-function sauvegarderActivites(data){
-localStorage.setItem(CLE,JSON.stringify(data));
-}
-
 function afficherCalendrier(){
-
-const contenu=document.getElementById("contenu");
-
-contenu.innerHTML=`
+const c=document.getElementById("contenu");
+c.innerHTML=`
 <h3>📅 CALENDRIER DES ACTIVITÉS</h3>
-
-<div class="info">
-Bienvenue dans le calendrier des activités du Groupe central.
-Programmez et suivez les activités officielles.
-</div>
-
+<div class="info">Les activités enregistrées sont partagées entre les téléphones.</div>
 <form class="formulaire" id="formActivite">
-
 <input id="nomActivite" placeholder="Nom de l'activité" required>
-
 <select id="typeActivite" required>
 <option value="">Type d'activité</option>
-<option>Répétition</option>
-<option>Réunion</option>
-<option>Concert</option>
-<option>Production</option>
-<option>Culte</option>
-<option>Accueil officiel</option>
+<option>Répétition</option><option>Réunion</option>
+<option>Concert</option><option>Production</option>
+<option>Culte</option><option>Accueil officiel</option>
 <option>Autre</option>
 </select>
-
-<label>Date de l'activité</label>
-<input type="date" id="dateActivite" required>
-
-<label>Heure</label>
-<input type="time" id="heureActivite" required>
-
-<input id="lieuActivite" placeholder="Lieu de l'activité" required>
-
+<label>Date</label><input type="date" id="dateActivite" required>
+<label>Heure</label><input type="time" id="heureActivite" required>
+<input id="lieuActivite" placeholder="Lieu" required>
 <input id="responsableActivite" placeholder="Responsable">
-
-<textarea id="descriptionActivite" placeholder="Description et observations"></textarea>
-
-<button type="submit" id="boutonEnregistrer">
-Enregistrer l'activité
-</button>
-
+<textarea id="descriptionActivite" placeholder="Description"></textarea>
+<button type="submit">Enregistrer l'activité</button>
 </form>
-
-<hr>
-
-<h3>📋 Activités programmées</h3>
-<div id="listeActivites"></div>
-`;
-
-document.getElementById("formActivite")
-.addEventListener("submit",enregistrerActivite);
-
-afficherListe();
+<hr><h3>📋 Activités programmées</h3>
+<div id="listeActivites">Chargement...</div>`;
+document.getElementById("formActivite").onsubmit=enregistrerActivite;
+chargerActivites();
 }
 
-function enregistrerActivite(e){
-
+async function enregistrerActivite(e){
 e.preventDefault();
-
-const activites=lireActivites();
-
-const activite={
-id:Date.now(),
+const a={
 nom:document.getElementById("nomActivite").value.trim(),
 type:document.getElementById("typeActivite").value,
 date:document.getElementById("dateActivite").value,
@@ -209,129 +140,175 @@ lieu:document.getElementById("lieuActivite").value.trim(),
 responsable:document.getElementById("responsableActivite").value.trim(),
 description:document.getElementById("descriptionActivite").value.trim()
 };
-
-if(!activite.nom||!activite.date){
-alert("Veuillez remplir les informations obligatoires.");
-return;
-}
-
-activites.push(activite);
-
-sauvegarderActivites(activites);
-
+try{
+await window.flukiAjouterActivite(a);
 document.getElementById("formActivite").reset();
-
-afficherListe();
-
-alert("Activité enregistrée avec succès !");
+alert("Activité partagée avec succès !");
+}catch(err){alert("Erreur : "+err.message);}
 }
 
-function afficherListe(){
-
+let activitesActuelles=[];
+function chargerActivites(){
+window.flukiEcouterActivites(data=>{
+activitesActuelles=data;
 const liste=document.getElementById("listeActivites");
 if(!liste)return;
-
-const activites=lireActivites().sort((a,b)=>
-(a.date+a.heure).localeCompare(b.date+b.heure)
-);
-
 liste.innerHTML="";
-
-if(activites.length===0){
-liste.textContent="Aucune activité programmée.";
-return;
-}
-
-activites.forEach(a=>{
-
+if(!data.length){liste.textContent="Aucune activité programmée.";return;}
+data.sort((a,b)=>(a.date+a.heure).localeCompare(b.date+b.heure));
+data.forEach(a=>{
 const carte=document.createElement("div");
 carte.className="carte";
-
-const titre=document.createElement("h3");
-titre.textContent="📌 "+a.nom;
-
-const details=document.createElement("p");
-details.textContent=
-"Type : "+a.type+
-"\nDate : "+a.date+
-"\nHeure : "+a.heure+
-"\nLieu : "+a.lieu+
-"\nResponsable : "+a.responsable+
-"\nDescription : "+a.description;
-details.style.whiteSpace="pre-line";
-
-const actions=document.createElement("div");
-actions.className="action";
-
-const modifier=document.createElement("button");
-modifier.className="modifier";
-modifier.textContent="Modifier";
-modifier.onclick=()=>modifierActivite(a.id);
-
-const supprimer=document.createElement("button");
-supprimer.className="supprimer";
-supprimer.textContent="Supprimer";
-supprimer.onclick=()=>supprimerActivite(a.id);
-
-actions.append(modifier,supprimer);
-carte.append(titre,details,actions);
-liste.appendChild(carte);
-
+const h=document.createElement("h3");
+h.textContent="📌 "+a.nom;
+const p=document.createElement("p");
+p.textContent="Type : "+a.type+"\nDate : "+a.date+
+"\nHeure : "+a.heure+"\nLieu : "+a.lieu+
+"\nResponsable : "+a.responsable+"\nDescription : "+a.description;
+const del=document.createElement("button");
+del.className="supprimer";del.textContent="Supprimer";
+del.onclick=async()=>{
+if(confirm("Supprimer cette activité ?")){
+try{await window.flukiSupprimerActivite(a.id);}
+catch(e){alert(e.message);}
+}};
+carte.append(h,p,del);liste.appendChild(carte);
+});
 });
 }
 
-function modifierActivite(id){
-
-const activites=lireActivites();
-const a=activites.find(x=>x.id===id);
-
-if(!a)return;
-
-document.getElementById("nomActivite").value=a.nom;
-document.getElementById("typeActivite").value=a.type;
-document.getElementById("dateActivite").value=a.date;
-document.getElementById("heureActivite").value=a.heure;
-document.getElementById("lieuActivite").value=a.lieu;
-document.getElementById("responsableActivite").value=a.responsable;
-document.getElementById("descriptionActivite").value=a.description;
-
-activites.splice(activites.findIndex(x=>x.id===id),1);
-sauvegarderActivites(activites);
-
-document.getElementById("formActivite")
-.scrollIntoView({behavior:"smooth"});
-
+function afficherCommunication(){
+document.getElementById("contenu").innerHTML=`
+<h3>💬 COMMUNICATION FLUKI</h3>
+<div class="info">Les messages envoyés ici sont visibles sur les téléphones connectés à cette base Firebase.</div>
+<form class="formulaire" id="formMessage">
+<input id="nomExpediteur" placeholder="Nom de l'expéditeur" required>
+<select id="partitionMessage" required>
+<option value="">Choisir la partition destinataire</option>
+<option>TOUT LE GROUPE CENTRAL</option>
+<option>FLÛTE 1</option>
+<option>FLÛTE 2</option>
+<option>FLÛTE 3</option>
+<option>FLÛTE 4</option>
+<option>BATTERIE</option>
+</select>
+<select id="typeMessage">
+<option>Message</option>
+<option>Programme</option>
+<option>Urgence</option>
+</select>
+<textarea id="texteMessage" placeholder="Écrire votre message..." required></textarea>
+<button type="submit">Envoyer le message</button>
+</form>
+<hr>
+<h3>📨 Messages reçus</h3>
+<div id="listeMessages">Chargement des messages...</div>
+`;
+document.getElementById("formMessage").onsubmit=envoyerMessage;
+chargerMessages();
 }
 
-function supprimerActivite(id){
-
-if(!confirm("Voulez-vous supprimer cette activité ?"))return;
-
-const activites=lireActivites().filter(a=>a.id!==id);
-
-sauvegarderActivites(activites);
-afficherListe();
-
-}
-
-</script>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyB3T8rt414Fbq6bbmOK0Cwqlvv6rpQr9sk",
-  authDomain: "fluki-groupe-central.firebaseapp.com",
-  projectId: "fluki-groupe-central",
-  storageBucket: "fluki-groupe-central.firebasestorage.app",
-  messagingSenderId: "886926668977",
-  appId: "1:886926668977:web:7da69dd1f72afc53fe9e90"
+async function envoyerMessage(e){
+e.preventDefault();
+const message={
+nom:document.getElementById("nomExpediteur").value.trim(),
+partition:document.getElementById("partitionMessage").value,
+type:document.getElementById("typeMessage").value,
+message:document.getElementById("texteMessage").value.trim()
 };
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+if(!message.message)return;
+try{
+await window.flukiEnvoyerMessage(message);
+document.getElementById("texteMessage").value="";
+alert("Message envoyé !");
+}catch(err){alert("Erreur d'envoi : "+err.message);}
+}
 
-window.db = db;
+function chargerMessages(){
+window.flukiEcouterMessages(data=>{
+const liste=document.getElementById("listeMessages");
+if(!liste)return;
+liste.innerHTML="";
+if(!data.length){liste.textContent="Aucun message pour le moment.";return;}
+data.forEach(m=>{
+const carte=document.createElement("div");
+carte.className="carte";
+const h=document.createElement("h3");
+h.textContent=(m.type==="Urgence"?"🚨 ":m.type==="Programme"?"📅 ":"💬 ")+m.type;
+const p=document.createElement("p");
+p.textContent="De : "+m.nom+"\nDestinataire : "+m.partition+
+"\nMessage : "+m.message+"\nDate : "+(m.date||"");
+carte.append(h,p);liste.appendChild(carte);
+});
+});
+}
+</script>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+getFirestore,collection,addDoc,onSnapshot,
+deleteDoc,doc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyB3T8rt414Fbq6bbmOK0Cwqlvv6rpQr9sk",
+authDomain:"fluki-groupe-central.firebaseapp.com",
+projectId:"fluki-groupe-central",
+storageBucket:"fluki-groupe-central.firebasestorage.app",
+messagingSenderId:"886926668977",
+appId:"1:886926668977:web:7da69dd1f72afc53fe9e90"
+};
+
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+
+document.getElementById("etatFirebase").textContent="Firebase initialisé";
+
+window.flukiEnvoyerMessage=async(data)=>{
+await addDoc(collection(db,"Messages"),{
+...data,
+date:new Date().toLocaleString("fr-FR"),
+dateServeur:serverTimestamp()
+});
+};
+
+window.flukiEcouterMessages=(callback)=>{
+return onSnapshot(collection(db,"Messages"),snapshot=>{
+const messages=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+messages.sort((a,b)=>{
+const da=a.dateServeur?.toMillis?.()||0;
+const dbb=b.dateServeur?.toMillis?.()||0;
+return dbb-da;
+});
+callback(messages);
+},error=>{
+console.error(error);
+document.getElementById("etatFirebase").textContent="Erreur de lecture Firebase";
+});
+};
+
+window.flukiAjouterActivite=async(data)=>{
+await addDoc(collection(db,"Activites"),{
+...data,
+dateCreation:serverTimestamp()
+});
+};
+
+window.flukiEcouterActivites=(callback)=>{
+return onSnapshot(collection(db,"Activites"),snapshot=>{
+callback(snapshot.docs.map(d=>({id:d.id,...d.data()})));
+},error=>console.error(error));
+};
+
+window.flukiSupprimerActivite=async(id)=>{
+await deleteDoc(doc(db,"Activites",id));
+};
+
 console.log("FLUKI connecté à Firebase !");
 </script>
+
 </body>
 </html>
