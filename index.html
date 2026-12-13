@@ -193,15 +193,27 @@ if(stopDiscussions){stopDiscussions();stopDiscussions=null;}
 }
 
 window.connexion=async()=>{
-const tel=document.getElementById("telephone").value.trim();
+const identifiant=document.getElementById("telephone").value.trim();
 const mdp=document.getElementById("motdepasse").value;
 const erreur=document.getElementById("erreur");
+
 erreur.textContent="Connexion en cours...";
+
 try{
-await signInWithEmailAndPassword(auth,emailTelephone(tel),mdp);
+let email;
+
+if(identifiant.includes("@")){
+  email=identifiant.toLowerCase();
+}else{
+  email=emailTelephone(identifiant);
+}
+
+await signInWithEmailAndPassword(auth,email,mdp);
 erreur.textContent="";
+
 }catch(e){
-erreur.textContent="Connexion impossible. Vérifiez le numéro et le mot de passe.";
+console.error(e);
+erreur.textContent="Connexion impossible. Vérifiez votre identifiant et votre mot de passe.";
 }
 };
 
