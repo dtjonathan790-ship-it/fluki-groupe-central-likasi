@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -6,500 +8,246 @@
 <title>FLUKI GROUPE CENTRAL</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f3f7;color:#17233b}
-header{background:#123d70;color:white;padding:20px 15px;text-align:center}
-header h2{margin:0;font-size:20px}
-header p{margin:7px 0 0}
-main{padding:15px;max-width:850px;margin:auto}
-h3{color:#123d70}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.item{background:white;padding:20px 10px;border-radius:12px;text-align:center;box-shadow:0 2px 7px #0002;border:1px solid #ddd;cursor:pointer;font-weight:bold;min-height:90px}
-.panel{display:none;background:white;padding:16px;border-radius:12px;margin-top:15px}
-button{background:#123d70;color:white;border:0;border-radius:8px;padding:12px;margin:5px 3px 5px 0;cursor:pointer}
-button:disabled{opacity:.5}
-.back{background:#555}
-.supprimer{background:#a52626}
-.secondaire{background:#53657d}
-.formulaire input,.formulaire select,.formulaire textarea,.formulaire button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font-size:15px}
-.formulaire button{background:#123d70;color:white;border:0}
-.formulaire textarea{min-height:90px;resize:vertical}
-.carte{background:#f1f4f9;padding:13px;margin:12px 0;border-radius:10px;border-left:4px solid #123d70;overflow-wrap:anywhere}
-.carte p{line-height:1.5;white-space:pre-line;margin:8px 0}
-.info{background:#e5efff;padding:12px;border-radius:8px;margin:10px 0}
-.compteurs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
-.compteur{background:#eaf1fb;border-radius:10px;padding:12px;text-align:center}
-.compteur strong{display:block;font-size:24px;color:#123d70}
-.compteur span{font-size:13px}
-.partition{border:1px solid #d8e0eb;border-radius:10px;margin:10px 0;overflow:hidden}
-.partition summary{padding:14px;background:#edf3fb;font-weight:bold;cursor:pointer;color:#123d70}
-.partition-body{padding:10px}
-.ligne{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.ligne>*{flex:1}
-.petit{font-size:12px;color:#667085}
-hr{border:0;border-top:1px solid #e1e5eb;margin:18px 0}
-footer{text-align:center;padding:20px;color:#777;font-size:12px}
-#etatFirebase{font-size:12px;color:white;margin-top:8px}
-label{display:block;margin-top:8px;font-size:14px}
-.checkligne{display:flex;align-items:center;gap:8px;margin:10px 0}
-.checkligne input{width:auto}
-@media(max-width:420px){.menu{grid-template-columns:1fr 1fr}.item{padding:16px 7px;font-size:14px}}
+body{margin:0;font-family:Arial;background:#eef2f7;color:#17233b}
+header{background:#123d70;color:white;padding:22px 12px;text-align:center}
+header h2{margin:0 0 8px}
+main{max-width:650px;margin:20px auto;padding:12px}
+.card{background:white;padding:18px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 8px #0001}
+input,select,textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #ccd3df;border-radius:7px;font-size:16px}
+button{background:#123d70;color:white;border:0;border-radius:7px;padding:12px 16px;font-size:15px;margin:5px 3px;cursor:pointer}
+button.secondary{background:#52657c}
+.menu button{width:100%;text-align:left}
+.hidden{display:none}
+.item{border-bottom:1px solid #ddd;padding:12px 0}
+small{color:#65758b}
 </style>
 </head>
 <body>
+
 <header>
 <h2>FLUKI GROUPE CENTRAL</h2>
-<p>Présidence urbaine de Likasi</p>
+<div>Direction Urbaine de Likasi</div>
 <p>Héritage du Saint-Esprit</p>
-<div id="etatFirebase">Connexion à Firebase...</div>
 </header>
 
 <main>
-<h3 id="titreMenu">MENU PRINCIPAL</h3>
-<div class="menu" id="menu">
-  <div class="item" onclick="ouvrir('communication')">💬<br>COMMUNICATION</div>
-  <div class="item" onclick="ouvrir('membres')">👥<br>GESTION DES MEMBRES</div>
-  <div class="item" onclick="ouvrir('direction')">🎼<br>DIRECTION TECHNIQUE</div>
-  <div class="item" onclick="ouvrir('college')">🤝<br>COLLÈGE DES TECHNICIENS</div>
-  <div class="item" onclick="ouvrir('calendrier')">📅<br>CALENDRIER TECHNIQUE & PROGRAMMES</div>
+<section id="connexion" class="card">
+<h3>Connexion des membres</h3>
+<input id="telephone" placeholder="Téléphone (ex: 243XXXXXXXXX)">
+<input id="motdepasse" type="password" placeholder="Mot de passe">
+<button onclick="connexion()">Se connecter</button>
+<p id="erreur"></p>
+</section>
+
+<section id="application" class="hidden">
+<div class="card">
+<h3 id="bienvenue"></h3>
+<p id="profil"></p>
+<button class="secondary" onclick="deconnexion()">Déconnexion</button>
 </div>
 
-<div class="panel" id="panel">
-  <h3 id="titre"></h3>
-  <div id="contenu"></div>
-  <hr>
-  <button class="back" onclick="retour()">← Retour au menu</button>
+<div class="card menu">
+<h3>Menu principal</h3>
+<button onclick="ouvrir('communication')">💬 Communication</button>
+<button onclick="ouvrir('membres')">👥 Gestion des membres</button>
+<button onclick="ouvrir('partitions')">🎼 Partitions</button>
+<button onclick="ouvrir('programmes')">📅 Programmes</button>
+<button onclick="ouvrir('urgences')">🚨 Urgences</button>
+<button onclick="ouvrir('direction')">🎵 Direction technique</button>
 </div>
+
+<section id="communication" class="card hidden">
+<h3>Communication</h3>
+<div id="listeMessages"></div>
+<textarea id="message" placeholder="Écrire un message..."></textarea>
+<button onclick="envoyerMessage()">Envoyer</button>
+</section>
+
+<section id="membres" class="card hidden">
+<h3>Gestion des membres</h3>
+<div id="listeMembres"></div>
+</section>
+
+<section id="partitions" class="card hidden">
+<h3>Partitions FLUKI</h3>
+<div id="listePartitions"></div>
+</section>
+
+<section id="programmes" class="card hidden">
+<h3>Programmes techniques</h3>
+<div id="listeProgrammes"></div>
+</section>
+
+<section id="urgences" class="card hidden">
+<h3>Messages urgents</h3>
+<div id="listeUrgences"></div>
+<textarea id="urgence" placeholder="Écrire une urgence..."></textarea>
+<button onclick="envoyerUrgence()">Publier l'urgence</button>
+</section>
+
+<section id="direction" class="card hidden">
+<h3>Direction technique</h3>
+<p>Supervision technique du FLUKI Groupe Central de Likasi.</p>
+<div id="infosDirection"></div>
+</section>
+</section>
 </main>
-<footer>Conçu et développé par Jonathan Satshijing M.</footer>
-
-<script>
-const PARTITIONS=["FLÛTE 1","FLÛTE 2","FLÛTE 3","FLÛTE 4","BATTERIE"];
-let membresCourants=[];
-let messagesCourants=[];
-let activitesCourantes=[];
-let membreEnEdition=null;
-let autorisationsCollege=false;
-let desabonnements=[];
-
-function el(id){return document.getElementById(id)}
-function nettoyerEcoutes(){
-  desabonnements.forEach(fn=>{try{fn()}catch(e){}});
-  desabonnements=[];
-}
-function ouvrir(id){
-  nettoyerEcoutes();
-  el("menu").style.display="none";
-  el("titreMenu").style.display="none";
-  el("panel").style.display="block";
-  const titres={
-    communication:"COMMUNICATION",
-    membres:"GESTION DES MEMBRES",
-    direction:"DIRECTION TECHNIQUE",
-    college:"COLLÈGE DES TECHNICIENS",
-    calendrier:"CALENDRIER TECHNIQUE & PROGRAMMES"
-  };
-  el("titre").textContent=titres[id]||"";
-  if(id==="communication") afficherCommunication();
-  if(id==="membres") afficherMembres();
-  if(id==="direction") afficherDirection();
-  if(id==="college") afficherCollege();
-  if(id==="calendrier") afficherCalendrier();
-}
-function retour(){
-  nettoyerEcoutes();
-  el("panel").style.display="none";
-  el("menu").style.display="grid";
-  el("titreMenu").style.display="block";
-}
-function texte(tag,contenu,classe){
-  const n=document.createElement(tag); n.textContent=contenu;
-  if(classe)n.className=classe; return n;
-}
-function bouton(libelle,action,classe){
-  const b=texte("button",libelle,classe||"");
-  b.type="button";b.onclick=action;return b;
-}
-function carte(titre,details){
-  const c=document.createElement("div");c.className="carte";
-  c.appendChild(texte("h3",titre));c.appendChild(texte("p",details));return c;
-}
-function selectOptions(id,options,placeholder){
-  return `<select id="${id}" required><option value="">${placeholder}</option>${options.map(x=>`<option>${x}</option>`).join("")}</select>`;
-}
-
-/* GESTION DES MEMBRES */
-function afficherMembres(){
-  membreEnEdition=null;
-  el("contenu").innerHTML=`
-    <div class="info">Les membres sont classés automatiquement par partition. Les effectifs sont calculés à partir des fiches enregistrées.</div>
-    <div id="resumeEffectifs" class="compteurs">Chargement des effectifs...</div>
-    <h3 id="titreFormMembre">Ajouter un membre</h3>
-    <form class="formulaire" id="formMembre">
-      <input id="nomMembre" placeholder="Nom complet et postnom" required>
-      <input id="fonctionMembre" placeholder="Fonction / responsabilité (ex. membre, chef, adjoint)" required>
-      ${selectOptions("partitionMembre",PARTITIONS,"Choisir la partition")}
-      <input id="telephoneMembre" type="tel" placeholder="Numéro de téléphone">
-      <label>Date d'intégration</label>
-      <input id="dateMembre" type="date">
-      <label>Statut</label>
-      <select id="statutMembre"><option>Actif</option><option>Suspendu</option><option>Ancien membre</option></select>
-      <label class="checkligne"><input type="checkbox" id="technicienMembre"> Ce membre est technicien et peut accéder au Collège des techniciens</label>
-      <button type="submit" id="boutonEnregistrerMembre">Enregistrer le membre</button>
-      <button type="button" class="secondaire" onclick="annulerEditionMembre()">Annuler la modification</button>
-    </form>
-    <hr><h3>Liste des membres par partition</h3>
-    <div id="listesPartitions">Chargement...</div>`;
-  el("formMembre").onsubmit=enregistrerMembre;
-  ecouterMembres();
-}
-function annulerEditionMembre(){
-  membreEnEdition=null;el("formMembre").reset();
-  el("titreFormMembre").textContent="Ajouter un membre";
-  el("boutonEnregistrerMembre").textContent="Enregistrer le membre";
-}
-async function enregistrerMembre(e){
-  e.preventDefault();
-  const data={
-    nom:el("nomMembre").value.trim(),
-    fonction:el("fonctionMembre").value.trim(),
-    partition:el("partitionMembre").value,
-    telephone:el("telephoneMembre").value.trim(),
-    dateIntegration:el("dateMembre").value,
-    statut:el("statutMembre").value,
-    technicien:el("technicienMembre").checked
-  };
-  try{
-    if(membreEnEdition) await window.flukiModifierMembre(membreEnEdition,data);
-    else await window.flukiAjouterMembre(data);
-    annulerEditionMembre();
-    alert("Membre enregistré avec succès.");
-  }catch(err){alert("Erreur : "+err.message);}
-}
-function ecouterMembres(){
-  const stop=window.flukiEcouterMembres(data=>{
-    membresCourants=data;
-    afficherEffectifs();
-    afficherListesPartitions();
-  });
-  if(stop)desabonnements.push(stop);
-}
-function afficherEffectifs(){
-  const r=el("resumeEffectifs");if(!r)return;
-  r.innerHTML="";
-  PARTITIONS.forEach(p=>{
-    const n=membresCourants.filter(m=>m.partition===p && m.statut==="Actif").length;
-    const d=document.createElement("div");d.className="compteur";
-    d.append(texte("strong",String(n)),texte("span",p+" actifs"));r.appendChild(d);
-  });
-  const total=membresCourants.filter(m=>m.statut==="Actif").length;
-  const d=document.createElement("div");d.className="compteur";
-  d.append(texte("strong",String(total)),texte("span","TOTAL ACTIFS"));r.appendChild(d);
-}
-function afficherListesPartitions(){
-  const zone=el("listesPartitions");if(!zone)return;
-  zone.innerHTML="";
-  PARTITIONS.forEach(p=>{
-    const membres=membresCourants.filter(m=>m.partition===p);
-    const details=document.createElement("details");details.className="partition";
-    const resume=texte("summary",p+" — "+membres.filter(m=>m.statut==="Actif").length+" actif(s) / "+membres.length+" au total");
-    const corps=document.createElement("div");corps.className="partition-body";
-    if(!membres.length)corps.appendChild(texte("p","Aucun membre enregistré."));
-    membres.forEach(m=>{
-      const c=carte(m.nom||"Sans nom",
-        "Fonction : "+(m.fonction||"—")+
-        "\nTéléphone : "+(m.telephone||"—")+
-        "\nStatut : "+(m.statut||"Actif")+
-        "\nTechnicien : "+(m.technicien?"Oui":"Non")+
-        "\nIntégration : "+(m.dateIntegration||"—"));
-      c.appendChild(bouton("Modifier",()=>editerMembre(m)));
-      c.appendChild(bouton("Supprimer",()=>supprimerMembre(m.id),"supprimer"));
-      corps.appendChild(c);
-    });
-    details.append(resume,corps);zone.appendChild(details);
-  });
-}
-function editerMembre(m){
-  membreEnEdition=m.id;
-  el("nomMembre").value=m.nom||"";
-  el("fonctionMembre").value=m.fonction||"";
-  el("partitionMembre").value=m.partition||"";
-  el("telephoneMembre").value=m.telephone||"";
-  el("dateMembre").value=m.dateIntegration||"";
-  el("statutMembre").value=m.statut||"Actif";
-  el("technicienMembre").checked=!!m.technicien;
-  el("titreFormMembre").textContent="Modifier le membre";
-  el("boutonEnregistrerMembre").textContent="Enregistrer les modifications";
-  el("formMembre").scrollIntoView({behavior:"smooth"});
-}
-async function supprimerMembre(id){
-  if(!confirm("Supprimer définitivement cette fiche de membre ?"))return;
-  try{await window.flukiSupprimerMembre(id);}
-  catch(e){alert("Erreur : "+e.message);}
-}
-
-/* DIRECTION TECHNIQUE */
-function afficherDirection(){
-  const c=el("contenu");
-  c.innerHTML=`
-    <div class="info">Espace de suivi technique des partitions. Les chefs et adjoints sont identifiés à partir des fonctions inscrites dans les fiches des membres. Aucun poste DT ou DTA n'est prévu.</div>
-    <div id="effectifsDirection" class="compteurs"></div>
-    <h3>Responsables et membres par partition</h3>
-    <div id="vueDirection">Chargement...</div>`;
-  const stop=window.flukiEcouterMembres(data=>{
-    membresCourants=data;
-    const r=el("effectifsDirection");if(!r)return;r.innerHTML="";
-    PARTITIONS.forEach(p=>{
-      const n=data.filter(m=>m.partition===p&&m.statut==="Actif").length;
-      const d=document.createElement("div");d.className="compteur";
-      d.append(texte("strong",String(n)),texte("span",p));r.appendChild(d);
-    });
-    const zone=el("vueDirection");zone.innerHTML="";
-    PARTITIONS.forEach(p=>{
-      const bloc=document.createElement("div");bloc.className="carte";
-      bloc.appendChild(texte("h3",p));
-      const liste=data.filter(m=>m.partition===p);
-      if(!liste.length)bloc.appendChild(texte("p","Aucun membre."));
-      liste.forEach(m=>{
-        const f=(m.fonction||"").toLowerCase();
-        const role=(f.includes("chef")||f.includes("adjoint"))?" — RESPONSABILITÉ":"";
-        bloc.appendChild(texte("p",(m.nom||"")+" | "+(m.fonction||"Membre")+" | "+(m.statut||"Actif")+role));
-      });
-      zone.appendChild(bloc);
-    });
-  });
-  if(stop)desabonnements.push(stop);
-}
-
-/* COMMUNICATION GENERALE */
-function afficherCommunication(){
-  el("contenu").innerHTML=`
-    <div class="info">Les messages sont partagés avec les téléphones connectés à la base Firebase.</div>
-    <form class="formulaire" id="formMessage">
-      <input id="nomExpediteur" placeholder="Nom de l'auteur" required>
-      ${selectOptions("partitionMessage",["TOUT LE GROUPE CENTRAL",...PARTITIONS],"Choisir la destination")}
-      ${selectOptions("typeMessage",["Message","Programme","Urgence"],"Choisir le type")}
-      <textarea id="texteMessage" placeholder="Écrire votre contenu..." required></textarea>
-      <button type="submit">Envoyer le message</button>
-    </form>
-    <hr><h3>Messages reçus</h3><div id="listeMessages">Chargement...</div>`;
-  el("formMessage").onsubmit=envoyerMessage;
-  ecouterMessages("listeMessages",false);
-}
-async function envoyerMessage(e){
-  e.preventDefault();
-  const message={
-    auteur:el("nomExpediteur").value.trim(),
-    destination:el("partitionMessage").value,
-    type:el("typeMessage").value,
-    contenu:el("texteMessage").value.trim()
-  };
-  try{
-    await window.flukiEnvoyerMessage(message);
-    el("texteMessage").value="";
-    alert("Message envoyé.");
-  }catch(err){alert("Erreur d'envoi : "+err.message);}
-}
-function ecouterMessages(zoneId,techniciensSeulement){
-  const stop=window.flukiEcouterMessages(data=>{
-    messagesCourants=data;
-    const zone=el(zoneId);if(!zone)return;zone.innerHTML="";
-    const visibles=techniciensSeulement?data.filter(m=>m.espace==="COLLEGE_TECHNICIENS"):data.filter(m=>m.espace!=="COLLEGE_TECHNICIENS");
-    if(!visibles.length){zone.textContent="Aucun message pour le moment.";return;}
-    visibles.forEach(m=>{
-      const c=carte((m.type==="Urgence"?"🚨 ":m.type==="Programme"?"📅 ":"💬 ")+(m.type||"Message"),
-        "Auteur : "+(m.auteur||"")+
-        "\nContenu : "+(m.contenu||"")+
-        "\nDate : "+(m.date||"")+
-        "\nDestination : "+(m.destination||""));
-      zone.appendChild(c);
-    });
-  });
-  if(stop)desabonnements.push(stop);
-}
-
-/* COLLEGE DES TECHNICIENS */
-function afficherCollege(){
-  const stopMembres=window.flukiEcouterMembres(data=>{membresCourants=data;});
-  if(stopMembres)desabonnements.push(stopMembres);
-  el("contenu").innerHTML=`
-    <div class="info">Cet espace est destiné aux membres dont la fiche est marquée « technicien ». Pour participer, vérifiez votre identité dans la liste ci-dessous.</div>
-    <form class="formulaire" id="formAccesCollege">
-      <input id="identiteTechnicien" placeholder="Saisir votre nom complet enregistré" required>
-      <button type="submit">Vérifier mon inscription</button>
-    </form>
-    <div id="etatCollege" class="petit">Accès non vérifié.</div>
-    <div id="espaceCollege" style="display:none">
-      <hr><h3>Discussion entre techniciens</h3>
-      <form class="formulaire" id="formCollege">
-        <textarea id="texteCollege" placeholder="Écrire aux techniciens..." required></textarea>
-        <button type="submit">Envoyer au collège</button>
-      </form>
-      <div id="messagesCollege">Chargement...</div>
-    </div>`;
-  el("formAccesCollege").onsubmit=verifierTechnicien;
-}
-function verifierTechnicien(e){
-  e.preventDefault();
-  const nom=el("identiteTechnicien").value.trim().toLocaleLowerCase("fr");
-  const membre=membresCourants.find(m=>(m.nom||"").trim().toLocaleLowerCase("fr")===nom && m.technicien && m.statut==="Actif");
-  if(!membre){
-    el("etatCollege").textContent="Accès refusé : ce nom ne correspond pas à un technicien actif enregistré.";
-    el("espaceCollege").style.display="none";autorisationsCollege=false;return;
-  }
-  autorisationsCollege=true;
-  el("etatCollege").textContent="Identité reconnue : "+membre.nom+" — "+membre.fonction;
-  el("espaceCollege").style.display="block";
-  el("formCollege").onsubmit=envoyerMessageCollege;
-  ecouterMessages("messagesCollege",true);
-}
-async function envoyerMessageCollege(e){
-  e.preventDefault();
-  if(!autorisationsCollege){alert("Vérifiez d'abord votre inscription.");return;}
-  const auteur=el("identiteTechnicien").value.trim();
-  const contenu=el("texteCollege").value.trim();if(!contenu)return;
-  try{
-    await window.flukiEnvoyerMessage({
-      auteur,contenu,destination:"COLLÈGE DES TECHNICIENS",
-      type:"Discussion",espace:"COLLEGE_TECHNICIENS"
-    });
-    el("texteCollege").value="";
-  }catch(err){alert("Erreur : "+err.message);}
-}
-
-/* CALENDRIER TECHNIQUE ET PROGRAMMES */
-function afficherCalendrier(){
-  el("contenu").innerHTML=`
-    <div class="info">Les programmes enregistrés sont partagés. Cochez la case pour transmettre automatiquement le programme dans la Communication générale.</div>
-    <form class="formulaire" id="formActivite">
-      <input id="nomActivite" placeholder="Nom du programme ou de l'activité" required>
-      ${selectOptions("typeActivite",["Répétition","Réunion technique","Concert","Production","Culte","Accueil officiel","Autre"],"Type d'activité")}
-      <label>Date</label><input type="date" id="dateActivite" required>
-      <label>Heure</label><input type="time" id="heureActivite" required>
-      <input id="lieuActivite" placeholder="Lieu" required>
-      <input id="responsableActivite" placeholder="Responsable">
-      ${selectOptions("destinationActivite",["TOUT LE GROUPE CENTRAL",...PARTITIONS,"COLLÈGE DES TECHNICIENS"],"Destinataires")}
-      <textarea id="descriptionActivite" placeholder="Description, chants ou consignes"></textarea>
-      <label class="checkligne"><input type="checkbox" id="envoyerProgramme" checked> Envoyer aussi ce programme dans la messagerie</label>
-      <button type="submit">Enregistrer le programme</button>
-    </form>
-    <hr><h3>Programmes et activités</h3><div id="listeActivites">Chargement...</div>`;
-  el("formActivite").onsubmit=enregistrerActivite;
-  const stop=window.flukiEcouterActivites(data=>{
-    activitesCourantes=data;afficherListeActivites();
-  });
-  if(stop)desabonnements.push(stop);
-}
-async function enregistrerActivite(e){
-  e.preventDefault();
-  const a={
-    nom:el("nomActivite").value.trim(),type:el("typeActivite").value,
-    date:el("dateActivite").value,heure:el("heureActivite").value,
-    lieu:el("lieuActivite").value.trim(),responsable:el("responsableActivite").value.trim(),
-    destination:el("destinationActivite").value,
-    description:el("descriptionActivite").value.trim()
-  };
-  try{
-    await window.flukiAjouterActivite(a);
-    const transmettre=el("envoyerProgramme").checked;
-    if(transmettre){
-      await window.flukiEnvoyerMessage({
-        auteur:a.responsable||"Calendrier technique",
-        destination:a.destination,type:"Programme",
-        contenu:a.nom+"\nDate : "+a.date+"\nHeure : "+a.heure+"\nLieu : "+a.lieu+
-          "\nResponsable : "+a.responsable+"\nDescription : "+a.description
-      });
-    }
-    el("formActivite").reset();el("envoyerProgramme").checked=true;
-    alert("Programme enregistré"+(transmettre?" et transmis":"")+".");
-  }catch(err){alert("Erreur : "+err.message);}
-}
-function afficherListeActivites(){
-  const zone=el("listeActivites");if(!zone)return;zone.innerHTML="";
-  if(!activitesCourantes.length){zone.textContent="Aucune activité programmée.";return;}
-  const liste=[...activitesCourantes].sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.heure||"").localeCompare(b.heure||""));
-  liste.forEach(a=>{
-    const c=carte("📌 "+(a.nom||"Activité"),
-      "Type : "+(a.type||"")+"\nDate : "+(a.date||"")+"\nHeure : "+(a.heure||"")+
-      "\nLieu : "+(a.lieu||"")+"\nDestinataires : "+(a.destination||"")+
-      "\nResponsable : "+(a.responsable||"")+"\nDescription : "+(a.description||""));
-    c.appendChild(bouton("Supprimer",async()=>{
-      if(confirm("Supprimer ce programme ?")){
-        try{await window.flukiSupprimerActivite(a.id);}catch(e){alert(e.message);}
-      }
-    },"supprimer"));
-    zone.appendChild(c);
-  });
-}
-</script>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {
-  getFirestore,collection,addDoc,onSnapshot,deleteDoc,doc,updateDoc,serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,addDoc,onSnapshot,query,orderBy,serverTimestamp}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={
-  apiKey:"AIzaSyB3T8rt414Fbq6bbmOK0Cwqlvv6rpQr9sk",
-  authDomain:"fluki-groupe-central.firebaseapp.com",
-  projectId:"fluki-groupe-central",
-  storageBucket:"fluki-groupe-central.firebasestorage.app",
-  messagingSenderId:"886926668977",
-  appId:"1:886926668977:web:7da69dd1f72afc53fe9e90"
+apiKey:"AIzaSyB3T8rt414Fbq6bbmOK0Cwqlvv6rpQr9sk",
+authDomain:"fluki-groupe-central.firebaseapp.com",
+projectId:"fluki-groupe-central",
+storageBucket:"fluki-groupe-central.firebasestorage.app",
+messagingSenderId:"886926668977",
+appId:"1:886926668977:web:7da69dd1f72afc53fe9e90"
 };
 
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+let utilisateur=null;
+let monProfil=null;
+
+function emailTelephone(numero){
+let n=numero.replace(/\D/g,"");
+if(n.startsWith("0")) n="243"+n.substring(1);
+if(!n.startsWith("243")) n="243"+n;
+return n+"@fluki-groupe-central.firebaseapp.com";
+}
+
+window.connexion=async()=>{
+const tel=document.getElementById("telephone").value.trim();
+const mdp=document.getElementById("motdepasse").value;
+const erreur=document.getElementById("erreur");
+erreur.textContent="Connexion en cours...";
 try{
-  const app=initializeApp(firebaseConfig);
-  const db=getFirestore(app);
-  const ref=(nom)=>collection(db,nom);
+await signInWithEmailAndPassword(auth,emailTelephone(tel),mdp);
+erreur.textContent="";
+}catch(e){
+erreur.textContent="Connexion impossible. Vérifiez le numéro et le mot de passe.";
+}
+};
 
-  window.flukiAjouterMembre=async(data)=>{
-    await addDoc(ref("Membres"),{...data,dateCreation:serverTimestamp()});
-  };
-  window.flukiModifierMembre=async(id,data)=>{
-    await updateDoc(doc(db,"Membres",id),{...data,dateModification:serverTimestamp()});
-  };
-  window.flukiSupprimerMembre=async(id)=>{
-    await deleteDoc(doc(db,"Membres",id));
-  };
-  window.flukiEcouterMembres=(callback)=>{
-    return onSnapshot(ref("Membres"),snapshot=>{
-      callback(snapshot.docs.map(d=>({id:d.id,...d.data()})));
-    },error=>console.error("Membres :",error));
-  };
+onAuthStateChanged(auth,async(user)=>{
+if(!user){
+document.getElementById("connexion").classList.remove("hidden");
+document.getElementById("application").classList.add("hidden");
+return;
+}
+try{
+const ref=doc(db,"membres",user.uid);
+const snap=await getDoc(ref);
+if(!snap.exists()) throw new Error("Profil introuvable");
+utilisateur=user;
+monProfil=snap.data();
+if(monProfil.statut!=="actif") throw new Error("Compte désactivé");
+document.getElementById("connexion").classList.add("hidden");
+document.getElementById("application").classList.remove("hidden");
+document.getElementById("bienvenue").textContent="Bienvenue "+monProfil.nom;
+document.getElementById("profil").textContent="Rôle : "+monProfil.role+" | Partition : "+monProfil.partition;
+chargerMessages();
+chargerMembres();
+chargerProgrammes();
+chargerUrgences();
+chargerPartitions();
+}catch(e){
+await signOut(auth);
+document.getElementById("erreur").textContent=e.message;
+}
+});
 
-  window.flukiEnvoyerMessage=async(data)=>{
-    await addDoc(ref("Messages"),{
-      auteur:data.auteur,contenu:data.contenu,date:new Date().toLocaleString("fr-FR"),
-      destination:data.destination,type:data.type,
-      espace:data.espace||"GENERAL",dateServeur:serverTimestamp()
-    });
-  };
-  window.flukiEcouterMessages=(callback)=>{
-    return onSnapshot(ref("Messages"),snapshot=>{
-      const messages=snapshot.docs.map(d=>({id:d.id,...d.data()}));
-      messages.sort((a,b)=>(b.dateServeur?.toMillis?.()||0)-(a.dateServeur?.toMillis?.()||0));
-      callback(messages);
-    },error=>console.error("Messages :",error));
-  };
+window.deconnexion=()=>signOut(auth);
 
-  window.flukiAjouterActivite=async(data)=>{
-    await addDoc(ref("Activites"),{...data,dateCreation:serverTimestamp()});
-  };
-  window.flukiEcouterActivites=(callback)=>{
-    return onSnapshot(ref("Activites"),snapshot=>{
-      callback(snapshot.docs.map(d=>({id:d.id,...d.data()})));
-    },error=>console.error("Activités :",error));
-  };
-  window.flukiSupprimerActivite=async(id)=>{
-    await deleteDoc(doc(db,"Activites",id));
-  };
+window.ouvrir=(id)=>{
+document.querySelectorAll("#application section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+};
 
-  document.getElementById("etatFirebase").textContent="Firebase connecté";
-  console.log("FLUKI connecté à Firebase.");
-}catch(error){
-  console.error(error);
-  document.getElementById("etatFirebase").textContent="Erreur de connexion Firebase";
-  alert("Connexion Firebase impossible : "+error.message);
+function chargerMessages(){
+onSnapshot(query(collection(db,"messages"),orderBy("date","asc")),snap=>{
+const zone=document.getElementById("listeMessages");
+zone.innerHTML="";
+snap.forEach(d=>{
+const m=d.data();
+zone.innerHTML+=`<div class="item"><b>${securiser(m.auteur)}</b><br>${securiser(m.contenu)}</div>`;
+});
+});
+}
+
+window.envoyerMessage=async()=>{
+const contenu=document.getElementById("message").value.trim();
+if(!contenu)return;
+await addDoc(collection(db,"messages"),{
+auteur:monProfil.nom,
+contenu,
+uid:utilisateur.uid,
+date:serverTimestamp()
+});
+document.getElementById("message").value="";
+};
+
+function chargerMembres(){
+onSnapshot(collection(db,"membres"),snap=>{
+const zone=document.getElementById("listeMembres");
+zone.innerHTML="";
+snap.forEach(d=>{
+const m=d.data();
+zone.innerHTML+=`<div class="item"><b>${securiser(m.nom)}</b><br><small>${securiser(m.role)} – ${securiser(m.partition)} – ${securiser(m.statut)}</small></div>`;
+});
+});
+}
+
+function chargerPartitions(){
+const noms=["FLÛTE 1","FLÛTE 2","FLÛTE 3","FLÛTE 4","BATTERIE"];
+document.getElementById("listePartitions").innerHTML=noms.map(n=>`<div class="item">${n}</div>`).join("");
+}
+
+function chargerProgrammes(){
+onSnapshot(collection(db,"programmes"),snap=>{
+const zone=document.getElementById("listeProgrammes");
+zone.innerHTML="";
+snap.forEach(d=>{
+const p=d.data();
+zone.innerHTML+=`<div class="item"><b>${securiser(p.titre)}</b><br>${securiser(p.description)}</div>`;
+});
+});
+}
+
+function chargerUrgences(){
+onSnapshot(collection(db,"urgences"),snap=>{
+const zone=document.getElementById("listeUrgences");
+zone.innerHTML="";
+snap.forEach(d=>{
+const u=d.data();
+zone.innerHTML+=`<div class="item">🚨 ${securiser(u.contenu)}</div>`;
+});
+});
+}
+
+window.envoyerUrgence=async()=>{
+const contenu=document.getElementById("urgence").value.trim();
+if(!contenu)return;
+await addDoc(collection(db,"urgences"),{
+contenu,
+auteur:monProfil.nom,
+date:serverTimestamp()
+});
+document.getElementById("urgence").value="";
+};
+
+document.getElementById("infosDirection").textContent=
+"Responsable : "+(monProfil?.nom||"Direction technique");
+
+function securiser(v){
+return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 </script>
 </body>
