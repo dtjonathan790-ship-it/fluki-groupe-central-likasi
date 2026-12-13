@@ -315,6 +315,23 @@ afficherListe();
 }
 
 </script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
+const firebaseConfig = {
+  apiKey: "AIzaSyB3T8rt414Fbq6bbmOK0Cwqlvv6rpQr9sk",
+  authDomain: "fluki-groupe-central.firebaseapp.com",
+  projectId: "fluki-groupe-central",
+  storageBucket: "fluki-groupe-central.firebasestorage.app",
+  messagingSenderId: "886926668977",
+  appId: "1:886926668977:web:7da69dd1f72afc53fe9e90"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.db = db;
+console.log("FLUKI connecté à Firebase !");
+</script>
 </body>
 </html>
