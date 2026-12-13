@@ -25,9 +25,7 @@ width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:8px;fon
 }
 .carte{background:#f1f4f9;padding:13px;margin:12px 0;border-radius:10px;border-left:4px solid #123d70}
 .carte p{line-height:1.5;white-space:pre-line}
-.action{display:flex;gap:8px;flex-wrap:wrap}
 .supprimer{background:#a52626}
-.modifier{background:#397044}
 .info{background:#e5efff;padding:12px;border-radius:8px}
 input,select,textarea{font:inherit}
 #etatFirebase{font-size:12px;color:white;margin-top:8px}
@@ -111,20 +109,27 @@ c.innerHTML=`
 <input id="nomActivite" placeholder="Nom de l'activité" required>
 <select id="typeActivite" required>
 <option value="">Type d'activité</option>
-<option>Répétition</option><option>Réunion</option>
-<option>Concert</option><option>Production</option>
-<option>Culte</option><option>Accueil officiel</option>
+<option>Répétition</option>
+<option>Réunion</option>
+<option>Concert</option>
+<option>Production</option>
+<option>Culte</option>
+<option>Accueil officiel</option>
 <option>Autre</option>
 </select>
-<label>Date</label><input type="date" id="dateActivite" required>
-<label>Heure</label><input type="time" id="heureActivite" required>
+<label>Date</label>
+<input type="date" id="dateActivite" required>
+<label>Heure</label>
+<input type="time" id="heureActivite" required>
 <input id="lieuActivite" placeholder="Lieu" required>
 <input id="responsableActivite" placeholder="Responsable">
 <textarea id="descriptionActivite" placeholder="Description"></textarea>
 <button type="submit">Enregistrer l'activité</button>
 </form>
-<hr><h3>📋 Activités programmées</h3>
+<hr>
+<h3>📋 Activités programmées</h3>
 <div id="listeActivites">Chargement...</div>`;
+
 document.getElementById("formActivite").onsubmit=enregistrerActivite;
 chargerActivites();
 }
@@ -144,17 +149,20 @@ try{
 await window.flukiAjouterActivite(a);
 document.getElementById("formActivite").reset();
 alert("Activité partagée avec succès !");
-}catch(err){alert("Erreur : "+err.message);}
+}catch(err){
+alert("Erreur : "+err.message);
+}
 }
 
-let activitesActuelles=[];
 function chargerActivites(){
 window.flukiEcouterActivites(data=>{
-activitesActuelles=data;
 const liste=document.getElementById("listeActivites");
 if(!liste)return;
 liste.innerHTML="";
-if(!data.length){liste.textContent="Aucune activité programmée.";return;}
+if(!data.length){
+liste.textContent="Aucune activité programmée.";
+return;
+}
 data.sort((a,b)=>(a.date+a.heure).localeCompare(b.date+b.heure));
 data.forEach(a=>{
 const carte=document.createElement("div");
@@ -162,17 +170,24 @@ carte.className="carte";
 const h=document.createElement("h3");
 h.textContent="📌 "+a.nom;
 const p=document.createElement("p");
-p.textContent="Type : "+a.type+"\nDate : "+a.date+
-"\nHeure : "+a.heure+"\nLieu : "+a.lieu+
-"\nResponsable : "+a.responsable+"\nDescription : "+a.description;
+p.textContent="Type : "+a.type+
+"\nDate : "+a.date+
+"\nHeure : "+a.heure+
+"\nLieu : "+a.lieu+
+"\nResponsable : "+a.responsable+
+"\nDescription : "+a.description;
 const del=document.createElement("button");
-del.className="supprimer";del.textContent="Supprimer";
+del.className="supprimer";
+del.textContent="Supprimer";
 del.onclick=async()=>{
 if(confirm("Supprimer cette activité ?")){
-try{await window.flukiSupprimerActivite(a.id);}
-catch(e){alert(e.message);}
-}};
-carte.append(h,p,del);liste.appendChild(carte);
+try{
+await window.flukiSupprimerActivite(a.id);
+}catch(e){alert(e.message);}
+}
+};
+carte.append(h,p,del);
+liste.appendChild(carte);
 });
 });
 }
@@ -180,11 +195,18 @@ carte.append(h,p,del);liste.appendChild(carte);
 function afficherCommunication(){
 document.getElementById("contenu").innerHTML=`
 <h3>💬 COMMUNICATION FLUKI</h3>
-<div class="info">Les messages envoyés ici sont visibles sur les téléphones connectés à cette base Firebase.</div>
+<div class="info">
+Les messages sont partagés entre les téléphones connectés à Firebase.
+</div>
+
 <form class="formulaire" id="formMessage">
-<input id="nomExpediteur" placeholder="Nom de l'expéditeur" required>
+
+<input id="nomExpediteur"
+placeholder="Nom de l'auteur"
+required>
+
 <select id="partitionMessage" required>
-<option value="">Choisir la partition destinataire</option>
+<option value="">Choisir la destination</option>
 <option>TOUT LE GROUPE CENTRAL</option>
 <option>FLÛTE 1</option>
 <option>FLÛTE 2</option>
@@ -192,36 +214,52 @@ document.getElementById("contenu").innerHTML=`
 <option>FLÛTE 4</option>
 <option>BATTERIE</option>
 </select>
-<select id="typeMessage">
+
+<select id="typeMessage" required>
+<option value="">Choisir le type</option>
 <option>Message</option>
 <option>Programme</option>
 <option>Urgence</option>
 </select>
-<textarea id="texteMessage" placeholder="Écrire votre message..." required></textarea>
+
+<textarea id="texteMessage"
+placeholder="Écrire votre contenu..."
+required></textarea>
+
 <button type="submit">Envoyer le message</button>
 </form>
+
 <hr>
 <h3>📨 Messages reçus</h3>
 <div id="listeMessages">Chargement des messages...</div>
 `;
+
 document.getElementById("formMessage").onsubmit=envoyerMessage;
 chargerMessages();
 }
 
 async function envoyerMessage(e){
 e.preventDefault();
+
 const message={
-nom:document.getElementById("nomExpediteur").value.trim(),
-partition:document.getElementById("partitionMessage").value,
+auteur:document.getElementById("nomExpediteur").value.trim(),
+destination:document.getElementById("partitionMessage").value,
 type:document.getElementById("typeMessage").value,
-message:document.getElementById("texteMessage").value.trim()
+contenu:document.getElementById("texteMessage").value.trim()
 };
-if(!message.message)return;
+
+if(!message.auteur || !message.destination || !message.type || !message.contenu){
+alert("Veuillez remplir tous les champs.");
+return;
+}
+
 try{
 await window.flukiEnvoyerMessage(message);
 document.getElementById("texteMessage").value="";
-alert("Message envoyé !");
-}catch(err){alert("Erreur d'envoi : "+err.message);}
+alert("Message envoyé avec succès !");
+}catch(err){
+alert("Erreur d'envoi : "+err.message);
+}
 }
 
 function chargerMessages(){
@@ -229,16 +267,34 @@ window.flukiEcouterMessages(data=>{
 const liste=document.getElementById("listeMessages");
 if(!liste)return;
 liste.innerHTML="";
-if(!data.length){liste.textContent="Aucun message pour le moment.";return;}
+
+if(!data.length){
+liste.textContent="Aucun message pour le moment.";
+return;
+}
+
 data.forEach(m=>{
+const auteur=m.auteur || m.nom || "";
+const destination=m.destination || m.partition || "";
+const contenu=m.contenu || m.message || "";
+
 const carte=document.createElement("div");
 carte.className="carte";
+
 const h=document.createElement("h3");
-h.textContent=(m.type==="Urgence"?"🚨 ":m.type==="Programme"?"📅 ":"💬 ")+m.type;
+h.textContent=(m.type==="Urgence"?"🚨 ":
+m.type==="Programme"?"📅 ":"💬 ")+m.type;
+
 const p=document.createElement("p");
-p.textContent="De : "+m.nom+"\nDestinataire : "+m.partition+
-"\nMessage : "+m.message+"\nDate : "+(m.date||"");
-carte.append(h,p);liste.appendChild(carte);
+p.textContent=
+"Auteur : "+auteur+
+"\nContenu : "+contenu+
+"\nDate : "+(m.date||"")+
+"\nDestination : "+destination+
+"\nType : "+(m.type||"");
+
+carte.append(h,p);
+liste.appendChild(carte);
 });
 });
 }
@@ -249,8 +305,13 @@ import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
-getFirestore,collection,addDoc,onSnapshot,
-deleteDoc,doc,serverTimestamp
+getFirestore,
+collection,
+addDoc,
+onSnapshot,
+deleteDoc,
+doc,
+serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={
@@ -262,31 +323,40 @@ messagingSenderId:"886926668977",
 appId:"1:886926668977:web:7da69dd1f72afc53fe9e90"
 };
 
+try{
 const app=initializeApp(firebaseConfig);
 const db=getFirestore(app);
 
-document.getElementById("etatFirebase").textContent="Firebase initialisé";
+document.getElementById("etatFirebase").textContent="Firebase connecté";
 
 window.flukiEnvoyerMessage=async(data)=>{
 await addDoc(collection(db,"Messages"),{
-...data,
+auteur:data.auteur,
+contenu:data.contenu,
 date:new Date().toLocaleString("fr-FR"),
+destination:data.destination,
+type:data.type,
 dateServeur:serverTimestamp()
 });
 };
 
 window.flukiEcouterMessages=(callback)=>{
 return onSnapshot(collection(db,"Messages"),snapshot=>{
-const messages=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+const messages=snapshot.docs.map(d=>({
+id:d.id,...d.data()
+}));
+
 messages.sort((a,b)=>{
 const da=a.dateServeur?.toMillis?.()||0;
 const dbb=b.dateServeur?.toMillis?.()||0;
 return dbb-da;
 });
+
 callback(messages);
 },error=>{
 console.error(error);
-document.getElementById("etatFirebase").textContent="Erreur de lecture Firebase";
+document.getElementById("etatFirebase").textContent=
+"Erreur de lecture Firebase";
 });
 };
 
@@ -299,7 +369,9 @@ dateCreation:serverTimestamp()
 
 window.flukiEcouterActivites=(callback)=>{
 return onSnapshot(collection(db,"Activites"),snapshot=>{
-callback(snapshot.docs.map(d=>({id:d.id,...d.data()})));
+callback(snapshot.docs.map(d=>({
+id:d.id,...d.data()
+})));
 },error=>console.error(error));
 };
 
@@ -308,6 +380,12 @@ await deleteDoc(doc(db,"Activites",id));
 };
 
 console.log("FLUKI connecté à Firebase !");
+
+}catch(error){
+console.error(error);
+document.getElementById("etatFirebase").textContent=
+"Erreur de connexion Firebase";
+}
 </script>
 
 </body>
