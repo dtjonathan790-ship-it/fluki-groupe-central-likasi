@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FLUKI GROUPE CENTRAL</title>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#eef2f7;font-family:Arial;color:#17233b}
@@ -17,29 +19,37 @@ input,button,textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #ccd
 button{background:#123d70;color:white;border:0;font-weight:bold}
 button.secondary{background:#53657c}
 .hidden{display:none}
-.message{background:#edf3fb;padding:12px;border-radius:9px;margin:8px 0}
+.message{background:#edf3fb;padding:12px;border-radius:9px;margin:8px 0;overflow-wrap:anywhere}
 small{color:#667}
+#erreur{color:#c62828}
+#resultat{color:#16753b}
 </style>
 </head>
+
 <body>
+
 <header>
 <h2>FLUKI GROUPE CENTRAL</h2>
 <p>Direction Urbaine de Likasi</p>
 <p>Héritage du Saint-Esprit</p>
 </header>
+
 <main>
 
 <section id="connexion" class="card">
 <h3>Connexion des membres</h3>
+
 <input id="telephone" placeholder="Numéro (+243...)">
 <input id="password" type="password" placeholder="Mot de passe">
+
 <button onclick="connexion()">Se connecter</button>
+
 <p id="erreur"></p>
-<button class="secondary" onclick="premierAdmin()">Créer le premier administrateur</button>
-<small>Ce bouton est uniquement destiné à l'installation initiale.</small>
+<small>Utilisez le numéro et le mot de passe attribués par le Comité.</small>
 </section>
 
 <section id="accueil" class="hidden">
+
 <div class="card">
 <h3 id="bienvenue"></h3>
 <p id="fonction"></p>
@@ -48,26 +58,35 @@ small{color:#667}
 
 <div id="administration" class="card hidden">
 <h3>Administration du Comité</h3>
+
 <h4>Créer un compte membre</h4>
+
 <input id="nom" placeholder="Nom complet">
 <input id="nouveauTel" placeholder="Téléphone (+243...)">
 <input id="nouveauPass" type="password" placeholder="Mot de passe (6 caractères minimum)">
 <input id="nouvelleFonction" placeholder="Fonction">
 <input id="partition" placeholder="Partition">
+
 <button onclick="creerMembre()">Créer le compte</button>
 <p id="resultat"></p>
 </div>
 
 <div class="card">
 <h3>Communication FLUKI</h3>
+
 <div id="messages">Chargement des messages...</div>
+
 <textarea id="texte" placeholder="Écrire un message..."></textarea>
+
 <button onclick="envoyer()">Envoyer le message</button>
 </div>
+
 </section>
+
 </main>
 
 <script>
+
 const config={
 apiKey:"AIzaSyB3T8rt414Fbq6bbmOK0Cwqlvv6rpQr9sk",
 authDomain:"fluki-groupe-central.firebaseapp.com",
@@ -78,121 +97,252 @@ appId:"1:886926668977:web:7da69dd1f72afc53fe9e90"
 };
 
 firebase.initializeApp(config);
+
 const auth=firebase.auth();
 const db=firebase.firestore();
-const ADMIN="+243979805563";
-const email=t=>t.replace(/\D/g,"")+"@fluki.local";
+
+const ADMIN="243979805563";
+
+function normaliser(t){
+return t.replace(/\D/g,"");
+}
+
+function email(t){
+return normaliser(t)+"@fluki.com";
+}
+
 let utilisateur=null;
 let profil=null;
 let ecoute=null;
 
-async function premierAdmin(){
-try{
-let a=await db.collection("membres").where("role","==","admin").limit(1).get();
-if(!a.empty){alert("Un administrateur existe déjà.");return;}
-let nom=prompt("Nom de l'administrateur");
-if(!nom)return;
-let pass=prompt("Choisis ton mot de passe (6 caractères minimum)");
-if(!pass||pass.length<6){alert("Mot de passe trop court.");return;}
-let cred=await auth.createUserWithEmailAndPassword(email(ADMIN),pass);
-await db.collection("membres").doc(cred.user.uid).set({
-nom:nom,telephone:ADMIN,fonction:"DT Jonathan",
-partition:"Direction technique",role:"admin",
-date:firebase.firestore.FieldValue.serverTimestamp()
-});
-alert("Compte administrateur créé.");
-}catch(e){alert(e.message);}
-}
-
 async function connexion(){
+
 let tel=document.getElementById("telephone").value.trim();
 let pass=document.getElementById("password").value;
+let erreur=document.getElementById("erreur");
+
+erreur.textContent="Connexion en cours...";
+
+if(!tel||!pass){
+erreur.textContent="Entre ton numéro et ton mot de passe.";
+return;
+}
+
 try{
+
 let c=await auth.signInWithEmailAndPassword(email(tel),pass);
+
 utilisateur=c.user;
+
 let d=await db.collection("membres").doc(utilisateur.uid).get();
-if(!d.exists){await auth.signOut();throw Error("Compte membre introuvable.");}
+
+if(!d.exists){
+
+if(normaliser(tel)!==ADMIN){
+await auth.signOut();
+throw Error("Compte membre introuvable. Contacte l'administrateur.");
+}
+
+let admins=await db.collection("membres")
+.where("role","==","admin").limit(1).get();
+
+if(!admins.empty){
+await auth.signOut();
+throw Error("Un administrateur existe déjà. Profil à vérifier.");
+}
+
+let nom=prompt("Entre le nom complet de l'administrateur :");
+
+if(!nom){
+await auth.signOut();
+throw Error("Nom de l'administrateur obligatoire.");
+}
+
+profil={
+nom:nom,
+telephone:"+243"+ADMIN.substring(3),
+fonction:"DT Jonathan",
+partition:"Direction technique",
+role:"admin",
+date:firebase.firestore.FieldValue.serverTimestamp()
+};
+
+await db.collection("membres").doc(utilisateur.uid).set(profil);
+
+}else{
+
 profil=d.data();
+
+}
+
+erreur.textContent="";
 afficher();
-}catch(e){document.getElementById("erreur").textContent="Erreur : "+e.message;}
+
+}catch(e){
+
+erreur.textContent="Erreur : "+e.message;
+
+}
+
 }
 
 function afficher(){
+
 document.getElementById("connexion").classList.add("hidden");
 document.getElementById("accueil").classList.remove("hidden");
-document.getElementById("bienvenue").textContent="Bienvenue "+profil.nom;
-document.getElementById("fonction").textContent=profil.fonction+" | "+(profil.partition||"");
-if(profil.role==="admin")
+
+document.getElementById("bienvenue").textContent=
+"Bienvenue "+profil.nom;
+
+document.getElementById("fonction").textContent=
+(profil.fonction||"Membre")+" | "+(profil.partition||"");
+
+if(profil.role==="admin"){
 document.getElementById("administration").classList.remove("hidden");
+}
+
 chargerMessages();
+
 }
 
 async function creerMembre(){
+
 if(!profil||profil.role!=="admin")return;
+
 let n=document.getElementById("nom").value.trim();
 let t=document.getElementById("nouveauTel").value.trim();
 let p=document.getElementById("nouveauPass").value;
 let f=document.getElementById("nouvelleFonction").value.trim();
 let part=document.getElementById("partition").value.trim();
-if(!n||!t||p.length<6){alert("Remplis les champs et utilise un mot de passe de 6 caractères minimum.");return;}
+
+let resultat=document.getElementById("resultat");
+
+if(!n||!t||p.length<6){
+resultat.textContent="Remplis les champs et utilise un mot de passe de 6 caractères minimum.";
+return;
+}
+
 try{
+
 let app=firebase.initializeApp(config,"creationMembre");
 let second=app.auth();
+
 let c=await second.createUserWithEmailAndPassword(email(t),p);
+
 await db.collection("membres").doc(c.user.uid).set({
-nom:n,telephone:t,fonction:f,partition:part,
+
+nom:n,
+telephone:t,
+fonction:f,
+partition:part,
 role:"membre",
 date:firebase.firestore.FieldValue.serverTimestamp()
+
 });
+
 await second.signOut();
 await app.delete();
-document.getElementById("resultat").textContent="Compte créé avec succès.";
-}catch(e){document.getElementById("resultat").textContent="Erreur : "+e.message;}
+
+resultat.textContent="Compte créé avec succès !";
+
+document.getElementById("nom").value="";
+document.getElementById("nouveauTel").value="";
+document.getElementById("nouveauPass").value="";
+document.getElementById("nouvelleFonction").value="";
+document.getElementById("partition").value="";
+
+}catch(e){
+
+resultat.textContent="Erreur : "+e.message;
+
+}
+
 }
 
 async function envoyer(){
+
 if(!utilisateur)return;
+
 let texte=document.getElementById("texte").value.trim();
+
 if(!texte)return;
+
 try{
+
 await db.collection("messages").add({
-texte:texte,nom:profil.nom,
+
+texte:texte,
+nom:profil.nom,
 telephone:profil.telephone,
 uid:utilisateur.uid,
 date:firebase.firestore.FieldValue.serverTimestamp()
+
 });
+
 document.getElementById("texte").value="";
-}catch(e){alert(e.message);}
+
+}catch(e){
+
+alert("Erreur : "+e.message);
+
+}
+
 }
 
 function chargerMessages(){
+
 if(ecoute)ecoute();
-ecoute=db.collection("messages").orderBy("date","asc").limit(100)
+
+ecoute=db.collection("messages")
+.orderBy("date","asc")
+.limit(100)
 .onSnapshot(s=>{
+
 let zone=document.getElementById("messages");
 zone.innerHTML="";
+
 s.forEach(d=>{
+
 let m=d.data();
+
 let div=document.createElement("div");
 div.className="message";
+
 let nom=document.createElement("b");
 nom.textContent=m.nom||"Membre";
+
 let contenu=document.createElement("p");
 contenu.textContent=m.texte||"";
+
 let date=document.createElement("small");
-date.textContent=m.date?m.date.toDate().toLocaleString("fr-FR"):"";
+date.textContent=m.date?
+m.date.toDate().toLocaleString("fr-FR"):"";
+
 div.append(nom,contenu,date);
 zone.appendChild(div);
+
 });
-zone.scrollTop=zone.scrollHeight;
+
+},e=>{
+
+document.getElementById("messages").textContent=
+"Erreur de chargement : "+e.message;
+
 });
+
 }
 
 async function deconnexion(){
+
 if(ecoute)ecoute();
+
 await auth.signOut();
+
 location.reload();
+
 }
+
 </script>
+
 </body>
 </html>
