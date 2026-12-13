@@ -6,6 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FLUKI GROUPE CENTRAL</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#eef2f7;color:#17233b}
@@ -30,6 +31,7 @@ button{background:#123d70;color:white;border:0;border-radius:7px;padding:12px;ma
 small{color:#65758b}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -39,15 +41,21 @@ small{color:#65758b}
 </header>
 
 <main>
+
 <section id="connexion" class="card">
-<h3>Connexion des membres</h3>
-<input id="telephone" placeholder="Téléphone (243XXXXXXXXX)">
+<h3>Connexion FLUKI</h3>
+<p>Comité : adresse e-mail</p>
+<p>Membres : numéro de téléphone</p>
+
+<input id="telephone" placeholder="E-mail ou téléphone (243XXXXXXXXX)">
 <input id="motdepasse" type="password" placeholder="Mot de passe">
+
 <button onclick="connexion()">Se connecter</button>
 <p id="erreur"></p>
 </section>
 
 <section id="application" class="hidden">
+
 <div class="card">
 <h3 id="bienvenue"></h3>
 <p id="profil"></p>
@@ -62,10 +70,12 @@ small{color:#65758b}
 <button onclick="ouvrir('programmes')">📅 Programmes</button>
 <button onclick="ouvrir('urgences')">🚨 Urgences</button>
 <button onclick="ouvrir('direction')">🎵 Direction technique</button>
+<button onclick="ouvrir('securite')">🔐 Mon compte</button>
 </div>
 
 <section id="communication" class="card hidden">
 <h3>FLUKI MESSAGERIE</h3>
+
 <div class="tabs">
 <button onclick="onglet('groupes')">Groupes</button>
 <button onclick="onglet('contacts')">Contacts</button>
@@ -75,6 +85,7 @@ small{color:#65758b}
 <div id="ongroupes">
 <h3>Mes groupes</h3>
 <div id="listeGroupes"></div>
+
 <div id="creationGroupe" class="hidden">
 <h4>Créer un groupe</h4>
 <input id="nomGroupe" placeholder="Nom du groupe">
@@ -98,6 +109,7 @@ small{color:#65758b}
 <button class="secondary" onclick="fermerChat()">← Retour</button>
 <h3 id="titreChat">Conversation</h3>
 <div id="messagesChat" class="chatbox"></div>
+
 <div class="chatinput">
 <textarea id="texteChat" placeholder="Écrire un message..."></textarea>
 <button onclick="envoyerChat()">Envoyer</button>
@@ -132,20 +144,47 @@ small{color:#65758b}
 <p>Supervision technique du FLUKI Groupe Central de Likasi.</p>
 <div id="infosDirection"></div>
 </section>
+
+<section id="securite" class="card hidden">
+<h3>Mon compte</h3>
+<p>Changer mon mot de passe</p>
+<input id="ancienMotdepasse" type="password" placeholder="Mot de passe actuel">
+<input id="nouveauMotdepasse" type="password" placeholder="Nouveau mot de passe">
+<input id="confirmationMotdepasse" type="password" placeholder="Confirmer le nouveau mot de passe">
+<button onclick="changerMotDePasse()">Modifier le mot de passe</button>
+<p id="messageSecurite"></p>
+</section>
+
 </section>
 </main>
 
 <script type="module">
+
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
-getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
+getAuth,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut,
+EmailAuthProvider,
+reauthenticateWithCredential,
+updatePassword
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
-getFirestore,doc,getDoc,collection,addDoc,onSnapshot,
-query,orderBy,serverTimestamp,where,setDoc
+getFirestore,
+doc,
+getDoc,
+collection,
+addDoc,
+onSnapshot,
+query,
+orderBy,
+serverTimestamp,
+where,
+setDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={
@@ -173,29 +212,43 @@ let stopDiscussions=null;
 
 function emailTelephone(numero){
 let n=numero.replace(/\D/g,"");
+
 if(n.startsWith("0"))n="243"+n.substring(1);
 if(!n.startsWith("243"))n="243"+n;
+
 return n+"@fluki-groupe-central.firebaseapp.com";
 }
 
 function securiser(v){
 return String(v??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
 }[c]));
 }
 
 function arreterEcoutes(){
 ecoutes.forEach(f=>f());
 ecoutes=[];
+
 if(stopChat){stopChat();stopChat=null;}
 if(stopGroupes){stopGroupes();stopGroupes=null;}
 if(stopDiscussions){stopDiscussions();stopDiscussions=null;}
 }
 
+// CONNEXION : EMAIL OU NUMERO
+
 window.connexion=async()=>{
 const identifiant=document.getElementById("telephone").value.trim();
 const mdp=document.getElementById("motdepasse").value;
 const erreur=document.getElementById("erreur");
+
+if(!identifiant||!mdp){
+erreur.textContent="Remplissez les deux champs.";
+return;
+}
 
 erreur.textContent="Connexion en cours...";
 
@@ -203,9 +256,9 @@ try{
 let email;
 
 if(identifiant.includes("@")){
-  email=identifiant.toLowerCase();
+email=identifiant.toLowerCase();
 }else{
-  email=emailTelephone(identifiant);
+email=emailTelephone(identifiant);
 }
 
 await signInWithEmailAndPassword(auth,email,mdp);
@@ -216,6 +269,8 @@ console.error(e);
 erreur.textContent="Connexion impossible. Vérifiez votre identifiant et votre mot de passe.";
 }
 };
+
+// VERIFICATION DU PROFIL
 
 onAuthStateChanged(auth,async user=>{
 arreterEcoutes();
@@ -230,19 +285,26 @@ return;
 
 try{
 const snap=await getDoc(doc(db,"membres",user.uid));
-if(!snap.exists())throw Error("Profil introuvable");
+
+if(!snap.exists())throw Error("Profil introuvable.");
 
 const profil=snap.data();
-if(profil.statut!=="actif")throw Error("Compte désactivé");
+
+if(profil.statut!=="actif")
+throw Error("Compte désactivé. Contactez le Comité.");
 
 utilisateur=user;
 monProfil=profil;
 
 document.getElementById("connexion").classList.add("hidden");
 document.getElementById("application").classList.remove("hidden");
-document.getElementById("bienvenue").textContent="Bienvenue "+profil.nom;
+
+document.getElementById("bienvenue").textContent=
+"Bienvenue "+profil.nom;
+
 document.getElementById("profil").textContent=
-"Rôle : "+(profil.role||"Membre")+" | Partition : "+(profil.partition||"Non définie");
+"Rôle : "+(profil.role||"Membre")+
+" | Partition : "+(profil.partition||"Non définie");
 
 document.getElementById("infosDirection").textContent=
 "Responsable : "+(profil.nom||"Direction technique");
@@ -259,6 +321,7 @@ chargerUrgences();
 chargerPartitions();
 
 }catch(e){
+console.error(e);
 await signOut(auth);
 document.getElementById("erreur").textContent=e.message;
 }
@@ -269,9 +332,58 @@ arreterEcoutes();
 await signOut(auth);
 };
 
+// CHANGEMENT DU MOT DE PASSE
+
+window.changerMotDePasse=async()=>{
+const ancien=document.getElementById("ancienMotdepasse").value;
+const nouveau=document.getElementById("nouveauMotdepasse").value;
+const confirmation=document.getElementById("confirmationMotdepasse").value;
+const message=document.getElementById("messageSecurite");
+
+if(!ancien||!nouveau||!confirmation){
+message.textContent="Remplissez tous les champs.";
+return;
+}
+
+if(nouveau.length<6){
+message.textContent="Le nouveau mot de passe doit avoir au moins 6 caractères.";
+return;
+}
+
+if(nouveau!==confirmation){
+message.textContent="Les deux nouveaux mots de passe ne correspondent pas.";
+return;
+}
+
+try{
+const credential=EmailAuthProvider.credential(
+utilisateur.email,ancien
+);
+
+await reauthenticateWithCredential(utilisateur,credential);
+await updatePassword(utilisateur,nouveau);
+
+message.textContent="Mot de passe modifié avec succès.";
+
+document.getElementById("ancienMotdepasse").value="";
+document.getElementById("nouveauMotdepasse").value="";
+document.getElementById("confirmationMotdepasse").value="";
+
+}catch(e){
+console.error(e);
+message.textContent="Modification impossible. Vérifiez votre mot de passe actuel.";
+}
+};
+
+// NAVIGATION
+
 window.ouvrir=id=>{
 fermerChat();
-document.querySelectorAll("#application section").forEach(s=>s.classList.add("hidden"));
+
+document.querySelectorAll("#application section").forEach(s=>{
+s.classList.add("hidden");
+});
+
 document.getElementById(id).classList.remove("hidden");
 document.getElementById("menuPrincipal").classList.remove("hidden");
 };
@@ -280,53 +392,88 @@ window.onglet=id=>{
 ["groupes","contacts","discussions"].forEach(n=>{
 document.getElementById("on"+n).classList.toggle("hidden",n!==id);
 });
+
 fermerChat();
 };
 
+// MEMBRES ET CONTACTS
+
 function chargerMembres(){
+
 const stop=onSnapshot(collection(db,"membres"),snap=>{
+
 membresCache=[];
+
 snap.forEach(d=>{
 const m=d.data();
-if(m.statut==="actif")membresCache.push({id:d.id,...m});
+
+if(m.statut==="actif"){
+membresCache.push({id:d.id,...m});
+}
 });
 
 const contacts=document.getElementById("listeContacts");
 const select=document.getElementById("membresGroupe");
+
 contacts.innerHTML="";
 select.innerHTML="";
 
 membresCache.forEach(m=>{
+
 if(m.id===utilisateur.uid)return;
+
 contacts.innerHTML+=`
 <div class="item">
 <b>${securiser(m.nom)}</b><br>
 <small>${securiser(m.role||"Membre")}</small><br>
-<button onclick="ouvrirPrive('${m.id}')">Envoyer un message</button>
+<button onclick="ouvrirPrive('${m.id}')">
+Envoyer un message
+</button>
 </div>`;
-select.innerHTML+=`<option value="${securiser(m.id)}">${securiser(m.nom)} - ${securiser(m.role||"Membre")}</option>`;
+
+select.innerHTML+=`
+<option value="${securiser(m.id)}">
+${securiser(m.nom)} - ${securiser(m.role||"Membre")}
+</option>`;
 });
 
 const zone=document.getElementById("listeMembres");
 zone.innerHTML="";
+
 membresCache.forEach(m=>{
-zone.innerHTML+=`<div class="item"><b>${securiser(m.nom)}</b><br>
-<small>${securiser(m.role)} – ${securiser(m.partition)} – ${securiser(m.statut)}</small></div>`;
+zone.innerHTML+=`
+<div class="item">
+<b>${securiser(m.nom)}</b><br>
+<small>
+${securiser(m.role)} –
+${securiser(m.partition)} –
+${securiser(m.statut)}
+</small>
+</div>`;
 });
+
 });
+
 ecoutes.push(stop);
 }
 
+// GROUPES
+
 function chargerGroupes(){
-const q=query(collection(db,"groupes"),
-where("membres","array-contains",utilisateur.uid));
+
+const q=query(
+collection(db,"groupes"),
+where("membres","array-contains",utilisateur.uid)
+);
 
 stopGroupes=onSnapshot(q,snap=>{
+
 const zone=document.getElementById("listeGroupes");
 zone.innerHTML="";
+
 snap.forEach(d=>{
 const g=d.data();
-const nom=securiser(g.nom).replace(/'/g,"&#39;");
+
 zone.innerHTML+=`
 <div class="item">
 <b>👥 ${securiser(g.nom)}</b><br>
@@ -334,67 +481,113 @@ zone.innerHTML+=`
 <button onclick="ouvrirGroupe('${d.id}')">Ouvrir</button>
 </div>`;
 });
-if(!snap.size)zone.textContent="Aucun groupe pour le moment.";
+
+if(!snap.size){
+zone.textContent="Aucun groupe pour le moment.";
+}
+
 },e=>console.error(e));
 }
 
+// DISCUSSIONS PRIVEES
+
 function chargerDiscussions(){
-const q=query(collection(db,"conversations"),
-where("participants","array-contains",utilisateur.uid));
+
+const q=query(
+collection(db,"conversations"),
+where("participants","array-contains",utilisateur.uid)
+);
 
 stopDiscussions=onSnapshot(q,snap=>{
+
 const zone=document.getElementById("listeDiscussions");
 zone.innerHTML="";
+
 snap.forEach(d=>{
 const c=d.data();
-const autre=(c.participants||[]).find(id=>id!==utilisateur.uid);
+
+const autre=(c.participants||[]).find(
+id=>id!==utilisateur.uid
+);
+
 const m=membresCache.find(x=>x.id===autre);
+
 zone.innerHTML+=`
 <div class="item">
 <b>💬 ${securiser(m?.nom||"Membre")}</b><br>
-<button onclick="ouvrirPrive('${autre}')">Ouvrir la discussion</button>
+<button onclick="ouvrirPrive('${autre}')">
+Ouvrir la discussion
+</button>
 </div>`;
 });
-if(!snap.size)zone.textContent="Aucune discussion privée.";
+
+if(!snap.size){
+zone.textContent="Aucune discussion privée.";
+}
+
 },e=>console.error(e));
 }
 
+// OUVRIR DISCUSSION PRIVEE
+
 window.ouvrirPrive=async autreUid=>{
+
 if(!autreUid||autreUid===utilisateur.uid)return;
 
 const participants=[utilisateur.uid,autreUid].sort();
 const id=participants.join("_");
+
 const autre=membresCache.find(m=>m.id===autreUid);
 
 try{
+
 await setDoc(doc(db,"conversations",id),{
 participants:participants,
 date:serverTimestamp()
 },{merge:true});
 
 ouvrirChat(id,"privé",autre?.nom||"Membre");
+
 }catch(e){
 alert("Impossible d'ouvrir cette discussion : "+e.message);
 }
 };
 
+// OUVRIR GROUPE
+
 window.ouvrirGroupe=async id=>{
+
 try{
+
 const snap=await getDoc(doc(db,"groupes",id));
-if(!snap.exists())return alert("Groupe introuvable.");
+
+if(!snap.exists()){
+alert("Groupe introuvable.");
+return;
+}
 
 const g=snap.data();
-if(!(g.membres||[]).includes(utilisateur.uid))
-return alert("Vous ne faites pas partie de ce groupe.");
+
+if(!(g.membres||[]).includes(utilisateur.uid)){
+alert("Vous ne faites pas partie de ce groupe.");
+return;
+}
 
 ouvrirChat(id,"groupe",g.nom);
+
 }catch(e){
 alert("Erreur : "+e.message);
 }
 };
 
+// AFFICHER LES MESSAGES
+
 function ouvrirChat(id,type,titre){
-if(stopChat){stopChat();stopChat=null;}
+
+if(stopChat){
+stopChat();
+stopChat=null;
+}
 
 chatId=id;
 typeChat=type;
@@ -407,16 +600,27 @@ document.getElementById("ondiscussions").classList.add("hidden");
 document.getElementById("titreChat").textContent=titre;
 document.getElementById("messagesChat").innerHTML="Chargement...";
 
-const chemin=collection(db,
-type==="groupe"?"groupes/"+id+"/messages":"conversations/"+id+"/messages");
+const chemin=collection(
+db,
+type==="groupe"
+?"groupes/"+id+"/messages"
+:"conversations/"+id+"/messages"
+);
 
-stopChat=onSnapshot(query(chemin,orderBy("date","asc")),snap=>{
+stopChat=onSnapshot(
+query(chemin,orderBy("date","asc")),
+snap=>{
+
 const zone=document.getElementById("messagesChat");
 zone.innerHTML="";
+
 snap.forEach(d=>{
+
 const m=d.data();
 const moi=m.uid===utilisateur.uid;
+
 const heure=m.date?.toDate?.().toLocaleString("fr-FR")||"";
+
 zone.innerHTML+=`
 <div class="bubble ${moi?"mine":""}">
 <b>${securiser(m.auteur)}</b><br>
@@ -424,32 +628,54 @@ ${securiser(m.contenu)}
 <small>${securiser(heure)}</small>
 </div>`;
 });
+
 zone.scrollTop=zone.scrollHeight;
-},e=>{
+
+},
+e=>{
 document.getElementById("messagesChat").textContent=
-"Erreur de chargement des messages : "+e.message;
-});
+"Erreur de chargement : "+e.message;
+}
+);
 }
 
+// FERMER CHAT
+
 window.fermerChat=()=>{
-if(stopChat){stopChat();stopChat=null;}
+
+if(stopChat){
+stopChat();
+stopChat=null;
+}
+
 chatId=null;
+
 document.getElementById("zoneChat").classList.add("hidden");
 document.getElementById("ongroupes").classList.remove("hidden");
 };
 
+// ENVOYER MESSAGE
+
 window.envoyerChat=async()=>{
+
 const zone=document.getElementById("texteChat");
 const contenu=zone.value.trim();
+
 if(!contenu||!chatId)return;
 
 const id=chatId;
 const type=typeChat;
+
 zone.disabled=true;
 
 try{
-const chemin=collection(db,
-type==="groupe"?"groupes/"+id+"/messages":"conversations/"+id+"/messages");
+
+const chemin=collection(
+db,
+type==="groupe"
+?"groupes/"+id+"/messages"
+:"conversations/"+id+"/messages"
+);
 
 await addDoc(chemin,{
 uid:utilisateur.uid,
@@ -457,84 +683,144 @@ auteur:monProfil.nom,
 contenu:contenu,
 date:serverTimestamp()
 });
+
 zone.value="";
+
 }catch(e){
 alert("Message non envoyé : "+e.message);
 }
+
 zone.disabled=false;
 zone.focus();
 };
 
+// CREER GROUPE
+
 window.creerGroupe=async()=>{
-if(monProfil.peutCreerGroupes!==true)
-return alert("Seul le Comité est autorisé à créer des groupes.");
+
+if(monProfil.peutCreerGroupes!==true){
+alert("Seul le Comité autorisé peut créer des groupes.");
+return;
+}
 
 const nom=document.getElementById("nomGroupe").value.trim();
 const select=document.getElementById("membresGroupe");
+
 const membres=Array.from(select.selectedOptions).map(o=>o.value);
 
-if(!nom)return alert("Donnez un nom au groupe.");
+if(!nom){
+alert("Donnez un nom au groupe.");
+return;
+}
 
-if(!membres.includes(utilisateur.uid))membres.push(utilisateur.uid);
+if(!membres.includes(utilisateur.uid)){
+membres.push(utilisateur.uid);
+}
 
 try{
+
 await addDoc(collection(db,"groupes"),{
 nom:nom,
 membres:membres,
 createur:utilisateur.uid,
 date:serverTimestamp()
 });
+
 document.getElementById("nomGroupe").value="";
+
 alert("Groupe créé avec succès.");
+
 }catch(e){
 alert("Création impossible : "+e.message);
 }
 };
 
+// PARTITIONS
+
 function chargerPartitions(){
-const noms=["FLÛTE 1","FLÛTE 2","FLÛTE 3","FLÛTE 4","BATTERIE"];
+
+const noms=[
+"FLÛTE 1",
+"FLÛTE 2",
+"FLÛTE 3",
+"FLÛTE 4",
+"BATTERIE"
+];
+
 document.getElementById("listePartitions").innerHTML=
 noms.map(n=>`<div class="item">${n}</div>`).join("");
 }
 
+// PROGRAMMES
+
 function chargerProgrammes(){
+
 const stop=onSnapshot(collection(db,"programmes"),snap=>{
+
 const zone=document.getElementById("listeProgrammes");
 zone.innerHTML="";
+
 snap.forEach(d=>{
 const p=d.data();
-zone.innerHTML+=`<div class="item"><b>${securiser(p.titre)}</b><br>${securiser(p.description)}</div>`;
+
+zone.innerHTML+=`
+<div class="item">
+<b>${securiser(p.titre)}</b><br>
+${securiser(p.description)}
+</div>`;
 });
+
 });
+
 ecoutes.push(stop);
 }
+
+// URGENCES
 
 function chargerUrgences(){
+
 const stop=onSnapshot(collection(db,"urgences"),snap=>{
+
 const zone=document.getElementById("listeUrgences");
 zone.innerHTML="";
+
 snap.forEach(d=>{
 const u=d.data();
-zone.innerHTML+=`<div class="item">🚨 ${securiser(u.contenu)}</div>`;
+
+zone.innerHTML+=`
+<div class="item">
+🚨 ${securiser(u.contenu)}
+</div>`;
 });
+
 });
+
 ecoutes.push(stop);
 }
 
+// PUBLIER URGENCE
+
 window.envoyerUrgence=async()=>{
+
 const contenu=document.getElementById("urgence").value.trim();
+
 if(!contenu)return;
+
 try{
+
 await addDoc(collection(db,"urgences"),{
 contenu:contenu,
 auteur:monProfil.nom,
 date:serverTimestamp()
 });
+
 document.getElementById("urgence").value="";
+
 }catch(e){
 alert("Erreur : "+e.message);
 }
 };
+
 </script>
 </body>
 </html>
