@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -12,17 +14,28 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#eef2f7;font-family:Arial;color:#17233b}
-header{background:#123d70;color:white;text-align:center;padding:22px 10px}
-main{max-width:650px;margin:auto;padding:15px}
-.card{background:white;padding:18px;margin:14px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
-input,button,textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #ccd3df;border-radius:7px;font-size:16px}
-button{background:#123d70;color:white;border:0;font-weight:bold}
+header{background:#123d70;color:white;text-align:center;padding:20px 10px}
+header h2{margin:5px}
+main{max-width:720px;margin:auto;padding:12px}
+.card{background:white;padding:16px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
+input,textarea,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #ccd3df;border-radius:8px;font-size:15px}
+button{background:#123d70;color:white;border:0;font-weight:bold;cursor:pointer}
 button.secondary{background:#53657c}
-.hidden{display:none}
-.message{background:#edf3fb;padding:12px;border-radius:9px;margin:8px 0;overflow-wrap:anywhere}
+button.danger{background:#b52b35}
+.hidden{display:none!important}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+.nav button{font-size:13px;padding:12px 5px}
+.message{background:#edf3fb;padding:12px;border-radius:10px;margin:8px 0;overflow-wrap:anywhere}
+.message b{color:#123d70}
+.message p{margin:7px 0}
 small{color:#667}
 #erreur{color:#c62828}
 #resultat{color:#16753b}
+.item{border-bottom:1px solid #ddd;padding:12px 2px}
+.item:last-child{border:0}
+.section-title{color:#123d70}
+.date{font-size:12px;color:#667}
+textarea{min-height:80px}
 </style>
 </head>
 
@@ -38,12 +51,9 @@ small{color:#667}
 
 <section id="connexion" class="card">
 <h3>Connexion des membres</h3>
-
 <input id="telephone" placeholder="Numéro (+243...)">
 <input id="password" type="password" placeholder="Mot de passe">
-
 <button onclick="connexion()">Se connecter</button>
-
 <p id="erreur"></p>
 <small>Utilisez le numéro et le mot de passe attribués par le Comité.</small>
 </section>
@@ -56,37 +66,94 @@ small{color:#667}
 <button class="secondary" onclick="deconnexion()">Déconnexion</button>
 </div>
 
-<div id="administration" class="card hidden">
-<h3>Administration du Comité</h3>
+<div class="nav">
+<button onclick="ouvrir('communication')">💬 Communication</button>
+<button onclick="ouvrir('structures')">👥 Structures</button>
+<button onclick="ouvrir('calendrier')">📅 Calendrier</button>
+<button onclick="ouvrir('programme')">🎼 Programme</button>
+</div>
+
+<!-- COMMUNICATION -->
+
+<section id="communication" class="card">
+<h3 class="section-title">Communication générale</h3>
+<small>Messages visibles par tous les membres connectés.</small>
+<div id="messages">Chargement...</div>
+<textarea id="texte" placeholder="Écrire un message..."></textarea>
+<button onclick="envoyer()">Envoyer le message</button>
+</section>
+
+<!-- STRUCTURES -->
+
+<section id="structures" class="card hidden">
+<h3 class="section-title">Structures du Groupe Central</h3>
+<div id="listeStructures">Chargement...</div>
+
+<div id="gestionStructures" class="hidden">
+<hr>
+<h4>Ajouter une structure</h4>
+<input id="nomStructure" placeholder="Nom de la structure">
+<textarea id="descriptionStructure" placeholder="Description et responsabilités"></textarea>
+<button onclick="ajouterStructure()">Enregistrer la structure</button>
+<p id="resultatStructure"></p>
+</div>
+</section>
+
+<!-- CALENDRIER -->
+
+<section id="calendrier" class="card hidden">
+<h3 class="section-title">Calendrier des activités</h3>
+<div id="listeCalendrier">Chargement...</div>
+
+<div id="gestionCalendrier" class="hidden">
+<hr>
+<h4>Ajouter une activité</h4>
+<input id="titreActivite" placeholder="Nom de l'activité">
+<input id="dateActivite" type="date">
+<input id="heureActivite" type="time">
+<input id="lieuActivite" placeholder="Lieu">
+<textarea id="detailActivite" placeholder="Description de l'activité"></textarea>
+<button onclick="ajouterActivite()">Enregistrer l'activité</button>
+<p id="resultatCalendrier"></p>
+</div>
+</section>
+
+<!-- PROGRAMME -->
+
+<section id="programme" class="card hidden">
+<h3 class="section-title">Programme technique</h3>
+<div id="listeProgramme">Chargement...</div>
+
+<div id="gestionProgramme" class="hidden">
+<hr>
+<h4>Ajouter au programme</h4>
+<input id="titreProgramme" placeholder="Titre du programme">
+<input id="dateProgramme" type="date">
+<textarea id="detailProgramme" placeholder="Chants, répétitions, partitions, consignes..."></textarea>
+<button onclick="ajouterProgramme()">Enregistrer le programme</button>
+<p id="resultatProgramme"></p>
+</div>
+</section>
+
+<!-- ADMINISTRATION -->
+
+<section id="administration" class="card hidden">
+<h3 class="section-title">Administration du Comité</h3>
 
 <h4>Créer un compte membre</h4>
-
 <input id="nom" placeholder="Nom complet">
 <input id="nouveauTel" placeholder="Téléphone (+243...)">
 <input id="nouveauPass" type="password" placeholder="Mot de passe (6 caractères minimum)">
 <input id="nouvelleFonction" placeholder="Fonction">
 <input id="partition" placeholder="Partition">
-
-<button onclick="creerMembre()">Créer le compte</button>
+<button onclick="creerMembre()">Créer le compte membre</button>
 <p id="resultat"></p>
-</div>
-
-<div class="card">
-<h3>Communication FLUKI</h3>
-
-<div id="messages">Chargement des messages...</div>
-
-<textarea id="texte" placeholder="Écrire un message..."></textarea>
-
-<button onclick="envoyer()">Envoyer le message</button>
-</div>
-
 </section>
 
+</section>
 </main>
 
 <script>
-
 const config={
 apiKey:"AIzaSyB3T8rt414Fbq6bbmOK0Cwqlvv6rpQr9sk",
 authDomain:"fluki-groupe-central.firebaseapp.com",
@@ -101,7 +168,9 @@ firebase.initializeApp(config);
 const auth=firebase.auth();
 const db=firebase.firestore();
 
-const ADMIN="243979805563";
+let utilisateur=null;
+let profil=null;
+let ecouteurs=[];
 
 function normaliser(t){
 return t.replace(/\D/g,"");
@@ -111,102 +180,100 @@ function email(t){
 return normaliser(t)+"@fluki.com";
 }
 
-let utilisateur=null;
-let profil=null;
-let ecoute=null;
+function erreurTexte(id,message){
+document.getElementById(id).textContent=message;
+}
+
+function ecouter(ref,callback){
+let stop=ref.onSnapshot(callback,e=>{
+console.error(e);
+});
+ecouteurs.push(stop);
+}
+
+function arreterEcoutes(){
+ecouteurs.forEach(stop=>stop());
+ecouteurs=[];
+}
 
 async function connexion(){
-
 let tel=document.getElementById("telephone").value.trim();
 let pass=document.getElementById("password").value;
-let erreur=document.getElementById("erreur");
 
-erreur.textContent="Connexion en cours...";
+erreurTexte("erreur","Connexion en cours...");
 
 if(!tel||!pass){
-erreur.textContent="Entre ton numéro et ton mot de passe.";
+erreurTexte("erreur","Entre ton numéro et ton mot de passe.");
 return;
 }
 
 try{
+await auth.signInWithEmailAndPassword(email(tel),pass);
+}catch(e){
+erreurTexte("erreur","Erreur : "+e.message);
+}
+}
 
-let c=await auth.signInWithEmailAndPassword(email(tel),pass);
+auth.onAuthStateChanged(async user=>{
+arreterEcoutes();
 
-utilisateur=c.user;
+if(!user){
+utilisateur=null;
+profil=null;
+document.getElementById("connexion").classList.remove("hidden");
+document.getElementById("accueil").classList.add("hidden");
+return;
+}
 
-let d=await db.collection("membres").doc(utilisateur.uid).get();
+utilisateur=user;
+
+try{
+let d=await db.collection("membres").doc(user.uid).get();
 
 if(!d.exists){
-
-if(normaliser(tel)!==ADMIN){
 await auth.signOut();
-throw Error("Compte membre introuvable. Contacte l'administrateur.");
+erreurTexte("erreur","Profil membre introuvable. Contacte l'administrateur.");
+return;
 }
-
-let admins=await db.collection("membres")
-.where("role","==","admin").limit(1).get();
-
-if(!admins.empty){
-await auth.signOut();
-throw Error("Un administrateur existe déjà. Profil à vérifier.");
-}
-
-let nom=prompt("Entre le nom complet de l'administrateur :");
-
-if(!nom){
-await auth.signOut();
-throw Error("Nom de l'administrateur obligatoire.");
-}
-
-profil={
-nom:nom,
-telephone:"+243"+ADMIN.substring(3),
-fonction:"DT Jonathan",
-partition:"Direction technique",
-role:"admin",
-date:firebase.firestore.FieldValue.serverTimestamp()
-};
-
-await db.collection("membres").doc(utilisateur.uid).set(profil);
-
-}else{
 
 profil=d.data();
-
-}
-
-erreur.textContent="";
 afficher();
 
 }catch(e){
-
-erreur.textContent="Erreur : "+e.message;
-
+erreurTexte("erreur","Erreur de profil : "+e.message);
 }
-
-}
+});
 
 function afficher(){
-
 document.getElementById("connexion").classList.add("hidden");
 document.getElementById("accueil").classList.remove("hidden");
 
-document.getElementById("bienvenue").textContent=
-"Bienvenue "+profil.nom;
-
+document.getElementById("bienvenue").textContent="Bienvenue "+(profil.nom||"Membre");
 document.getElementById("fonction").textContent=
 (profil.fonction||"Membre")+" | "+(profil.partition||"");
 
-if(profil.role==="admin"){
-document.getElementById("administration").classList.remove("hidden");
+let admin=profil.role==="admin";
+
+document.getElementById("administration").classList.toggle("hidden",!admin);
+document.getElementById("gestionStructures").classList.toggle("hidden",!admin);
+document.getElementById("gestionCalendrier").classList.toggle("hidden",!admin);
+document.getElementById("gestionProgramme").classList.toggle("hidden",!admin);
+
+ouvrir("communication");
+chargerMessages();
+chargerStructures();
+chargerCalendrier();
+chargerProgramme();
 }
 
-chargerMessages();
-
+function ouvrir(id){
+["communication","structures","calendrier","programme"].forEach(x=>{
+document.getElementById(x).classList.add("hidden");
+});
+document.getElementById(id).classList.remove("hidden");
 }
 
 async function creerMembre(){
-
 if(!profil||profil.role!=="admin")return;
 
 let n=document.getElementById("nom").value.trim();
@@ -215,133 +282,315 @@ let p=document.getElementById("nouveauPass").value;
 let f=document.getElementById("nouvelleFonction").value.trim();
 let part=document.getElementById("partition").value.trim();
 
-let resultat=document.getElementById("resultat");
-
 if(!n||!t||p.length<6){
-resultat.textContent="Remplis les champs et utilise un mot de passe de 6 caractères minimum.";
+erreurTexte("resultat","Remplis le nom, le numéro et un mot de passe de 6 caractères minimum.");
 return;
 }
 
-try{
+let app=null;
 
-let app=firebase.initializeApp(config,"creationMembre");
+try{
+erreurTexte("resultat","Création en cours...");
+
+app=firebase.initializeApp(config,"creationMembre");
 let second=app.auth();
 
 let c=await second.createUserWithEmailAndPassword(email(t),p);
 
 await db.collection("membres").doc(c.user.uid).set({
-
 nom:n,
 telephone:t,
 fonction:f,
 partition:part,
 role:"membre",
 date:firebase.firestore.FieldValue.serverTimestamp()
-
 });
 
 await second.signOut();
 await app.delete();
+app=null;
 
-resultat.textContent="Compte créé avec succès !";
+erreurTexte("resultat","Compte créé avec succès !");
 
-document.getElementById("nom").value="";
-document.getElementById("nouveauTel").value="";
-document.getElementById("nouveauPass").value="";
-document.getElementById("nouvelleFonction").value="";
-document.getElementById("partition").value="";
+["nom","nouveauTel","nouveauPass","nouvelleFonction","partition"].forEach(id=>{
+document.getElementById(id).value="";
+});
 
 }catch(e){
-
-resultat.textContent="Erreur : "+e.message;
-
+if(app){
+try{await app.delete();}catch(x){}
 }
-
+erreurTexte("resultat","Erreur : "+e.message);
+}
 }
 
 async function envoyer(){
-
 if(!utilisateur)return;
 
 let texte=document.getElementById("texte").value.trim();
-
 if(!texte)return;
 
 try{
-
 await db.collection("messages").add({
-
 texte:texte,
-nom:profil.nom,
-telephone:profil.telephone,
+nom:profil.nom||"Membre",
+fonction:profil.fonction||"Membre",
+telephone:profil.telephone||"",
 uid:utilisateur.uid,
 date:firebase.firestore.FieldValue.serverTimestamp()
-
 });
 
 document.getElementById("texte").value="";
-
 }catch(e){
-
-alert("Erreur : "+e.message);
-
+alert("Erreur d'envoi : "+e.message);
 }
-
 }
 
 function chargerMessages(){
-
-if(ecoute)ecoute();
-
-ecoute=db.collection("messages")
-.orderBy("date","asc")
-.limit(100)
-.onSnapshot(s=>{
-
+ecouter(
+db.collection("messages").orderBy("date","asc").limit(100),
+snapshot=>{
 let zone=document.getElementById("messages");
 zone.innerHTML="";
 
-s.forEach(d=>{
-
-let m=d.data();
-
+snapshot.forEach(doc=>{
+let m=doc.data();
 let div=document.createElement("div");
 div.className="message";
 
 let nom=document.createElement("b");
 nom.textContent=m.nom||"Membre";
 
-let contenu=document.createElement("p");
-contenu.textContent=m.texte||"";
+let fonction=document.createElement("small");
+fonction.textContent=" — "+(m.fonction||"");
+
+let texte=document.createElement("p");
+texte.textContent=m.texte||"";
 
 let date=document.createElement("small");
-date.textContent=m.date?
-m.date.toDate().toLocaleString("fr-FR"):"";
+date.textContent=m.date?m.date.toDate().toLocaleString("fr-FR"):"Envoi...";
 
-div.append(nom,contenu,date);
+div.append(nom,fonction,texte,date);
 zone.appendChild(div);
-
 });
 
-},e=>{
+zone.scrollTop=zone.scrollHeight;
+}
+);
+}
 
-document.getElementById("messages").textContent=
-"Erreur de chargement : "+e.message;
+async function ajouterStructure(){
+if(profil.role!=="admin")return;
 
+let nom=document.getElementById("nomStructure").value.trim();
+let description=document.getElementById("descriptionStructure").value.trim();
+
+if(!nom){
+erreurTexte("resultatStructure","Entre le nom de la structure.");
+return;
+}
+
+try{
+await db.collection("structures").add({
+nom:nom,
+description:description,
+date:firebase.firestore.FieldValue.serverTimestamp()
 });
 
+document.getElementById("nomStructure").value="";
+document.getElementById("descriptionStructure").value="";
+erreurTexte("resultatStructure","Structure enregistrée.");
+}catch(e){
+erreurTexte("resultatStructure","Erreur : "+e.message);
+}
+}
+
+function chargerStructures(){
+ecouter(db.collection("structures").orderBy("date","desc"),snapshot=>{
+let zone=document.getElementById("listeStructures");
+zone.innerHTML="";
+
+if(snapshot.empty){
+zone.textContent="Aucune structure enregistrée.";
+return;
+}
+
+snapshot.forEach(doc=>{
+let s=doc.data();
+let div=document.createElement("div");
+div.className="item";
+
+let titre=document.createElement("b");
+titre.textContent=s.nom||"Structure";
+
+let description=document.createElement("p");
+description.textContent=s.description||"";
+
+div.append(titre,description);
+
+if(profil.role==="admin"){
+let btn=document.createElement("button");
+btn.className="danger";
+btn.textContent="Supprimer";
+btn.onclick=()=>supprimer("structures",doc.id);
+div.append(btn);
+}
+zone.append(div);
+});
+});
+}
+
+async function ajouterActivite(){
+if(profil.role!=="admin")return;
+
+let titre=document.getElementById("titreActivite").value.trim();
+let date=document.getElementById("dateActivite").value;
+let heure=document.getElementById("heureActivite").value;
+let lieu=document.getElementById("lieuActivite").value.trim();
+let details=document.getElementById("detailActivite").value.trim();
+
+if(!titre||!date){
+erreurTexte("resultatCalendrier","Le titre et la date sont obligatoires.");
+return;
+}
+
+try{
+await db.collection("calendrier").add({
+titre,date,heure,lieu,details,
+dateCreation:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+["titreActivite","dateActivite","heureActivite","lieuActivite","detailActivite"].forEach(id=>{
+document.getElementById(id).value="";
+});
+
+erreurTexte("resultatCalendrier","Activité enregistrée.");
+}catch(e){
+erreurTexte("resultatCalendrier","Erreur : "+e.message);
+}
+}
+
+function chargerCalendrier(){
+ecouter(db.collection("calendrier").orderBy("date","asc"),snapshot=>{
+let zone=document.getElementById("listeCalendrier");
+zone.innerHTML="";
+
+if(snapshot.empty){
+zone.textContent="Aucune activité programmée.";
+return;
+}
+
+snapshot.forEach(doc=>{
+let a=doc.data();
+let div=document.createElement("div");
+div.className="item";
+
+let titre=document.createElement("b");
+titre.textContent=a.titre||"Activité";
+
+let info=document.createElement("p");
+info.textContent=(a.date||"")+
+(a.heure?" à "+a.heure:"")+
+(a.lieu?" | "+a.lieu:"");
+
+let details=document.createElement("p");
+details.textContent=a.details||"";
+
+div.append(titre,info,details);
+
+if(profil.role==="admin"){
+let btn=document.createElement("button");
+btn.className="danger";
+btn.textContent="Supprimer";
+btn.onclick=()=>supprimer("calendrier",doc.id);
+div.append(btn);
+}
+zone.append(div);
+});
+});
+}
+
+async function ajouterProgramme(){
+if(profil.role!=="admin")return;
+
+let titre=document.getElementById("titreProgramme").value.trim();
+let date=document.getElementById("dateProgramme").value;
+let details=document.getElementById("detailProgramme").value.trim();
+
+if(!titre||!date){
+erreurTexte("resultatProgramme","Le titre et la date sont obligatoires.");
+return;
+}
+
+try{
+await db.collection("programme").add({
+titre,date,details,
+dateCreation:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+["titreProgramme","dateProgramme","detailProgramme"].forEach(id=>{
+document.getElementById(id).value="";
+});
+
+erreurTexte("resultatProgramme","Programme enregistré.");
+}catch(e){
+erreurTexte("resultatProgramme","Erreur : "+e.message);
+}
+}
+
+function chargerProgramme(){
+ecouter(db.collection("programme").orderBy("date","asc"),snapshot=>{
+let zone=document.getElementById("listeProgramme");
+zone.innerHTML="";
+
+if(snapshot.empty){
+zone.textContent="Aucun programme enregistré.";
+return;
+}
+
+snapshot.forEach(doc=>{
+let p=doc.data();
+let div=document.createElement("div");
+div.className="item";
+
+let titre=document.createElement("b");
+titre.textContent=p.titre||"Programme";
+
+let date=document.createElement("p");
+date.textContent=p.date||"";
+
+let details=document.createElement("p");
+details.textContent=p.details||"";
+
+div.append(titre,date,details);
+
+if(profil.role==="admin"){
+let btn=document.createElement("button");
+btn.className="danger";
+btn.textContent="Supprimer";
+btn.onclick=()=>supprimer("programme",doc.id);
+div.append(btn);
+}
+zone.append(div);
+});
+});
+}
+
+async function supprimer(collection,id){
+if(!profil||profil.role!=="admin")return;
+if(!confirm("Confirmer la suppression ?"))return;
+
+try{
+await db.collection(collection).doc(id).delete();
+}catch(e){
+alert("Erreur : "+e.message);
+}
 }
 
 async function deconnexion(){
-
-if(ecoute)ecoute();
-
+arreterEcoutes();
 await auth.signOut();
-
-location.reload();
-
 }
-
 </script>
 
 </body>
