@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -10,6 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -36,6 +36,13 @@ small{color:#667}
 .section-title{color:#123d70}
 .date{font-size:12px;color:#667}
 textarea{min-height:80px}
+.member{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #ddd}
+.dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.online{background:#19a65a}
+.offline{background:#9299a3}
+.member-info{flex:1}
+.member-info b{display:block;color:#123d70}
+.member-info small{display:block;margin-top:4px}
 </style>
 </head>
 
@@ -63,17 +70,17 @@ textarea{min-height:80px}
 <div class="card">
 <h3 id="bienvenue"></h3>
 <p id="fonction"></p>
+<p id="monStatut">🟢 Connexion en cours...</p>
 <button class="secondary" onclick="deconnexion()">Déconnexion</button>
 </div>
 
 <div class="nav">
 <button onclick="ouvrir('communication')">💬 Communication</button>
+<button onclick="ouvrir('membres')">🟢 Membres</button>
 <button onclick="ouvrir('structures')">👥 Structures</button>
 <button onclick="ouvrir('calendrier')">📅 Calendrier</button>
 <button onclick="ouvrir('programme')">🎼 Programme</button>
 </div>
-
-<!-- COMMUNICATION -->
 
 <section id="communication" class="card">
 <h3 class="section-title">Communication générale</h3>
@@ -83,7 +90,11 @@ textarea{min-height:80px}
 <button onclick="envoyer()">Envoyer le message</button>
 </section>
 
-<!-- STRUCTURES -->
+<section id="membres" class="card hidden">
+<h3 class="section-title">Présence des membres</h3>
+<p><small>Liste des membres du Groupe Central et leur disponibilité.</small></p>
+<div id="listeMembres">Chargement des membres...</div>
+</section>
 
 <section id="structures" class="card hidden">
 <h3 class="section-title">Structures du Groupe Central</h3>
@@ -98,8 +109,6 @@ textarea{min-height:80px}
 <p id="resultatStructure"></p>
 </div>
 </section>
-
-<!-- CALENDRIER -->
 
 <section id="calendrier" class="card hidden">
 <h3 class="section-title">Calendrier des activités</h3>
@@ -118,8 +127,6 @@ textarea{min-height:80px}
 </div>
 </section>
 
-<!-- PROGRAMME -->
-
 <section id="programme" class="card hidden">
 <h3 class="section-title">Programme technique</h3>
 <div id="listeProgramme">Chargement...</div>
@@ -135,11 +142,8 @@ textarea{min-height:80px}
 </div>
 </section>
 
-<!-- ADMINISTRATION -->
-
 <section id="administration" class="card hidden">
 <h3 class="section-title">Administration du Comité</h3>
-
 <h4>Créer un compte membre</h4>
 <input id="nom" placeholder="Nom complet">
 <input id="nouveauTel" placeholder="Téléphone (+243...)">
@@ -157,6 +161,7 @@ textarea{min-height:80px}
 const config={
 apiKey:"AIzaSyB3T8rt414Fbq6bbmOK0Cwqlvv6rpQr9sk",
 authDomain:"fluki-groupe-central.firebaseapp.com",
+databaseURL:"https://fluki-groupe-central-default-rtdb.firebaseio.com",
 projectId:"fluki-groupe-central",
 storageBucket:"fluki-groupe-central.firebasestorage.app",
 messagingSenderId:"886926668977",
@@ -167,10 +172,14 @@ firebase.initializeApp(config);
 
 const auth=firebase.auth();
 const db=firebase.firestore();
+const rtdb=firebase.database();
 
 let utilisateur=null;
 let profil=null;
 let ecouteurs=[];
+let presenceEcoute=null;
+let listePresence={};
+let listeProfils=[];
 
 function normaliser(t){
 return t.replace(/\D/g,"");
@@ -194,7 +203,19 @@ ecouteurs.push(stop);
 function arreterEcoutes(){
 ecouteurs.forEach(stop=>stop());
 ecouteurs=[];
+if(presenceEcoute){
+presenceEcoute.off();
+presenceEcoute=null;
 }
+}
+
+function dateLisible(timestamp){
+if(!timestamp)return "Dernière connexion inconnue";
+let date=new Date(timestamp);
+return "Dernière connexion : "+date.toLocaleString("fr-FR");
+}
+
+/* CONNEXION */
 
 async function connexion(){
 let tel=document.getElementById("telephone").value.trim();
@@ -238,11 +259,15 @@ return;
 
 profil=d.data();
 afficher();
+activerPresence();
+chargerListeMembres();
 
 }catch(e){
 erreurTexte("erreur","Erreur de profil : "+e.message);
 }
 });
+
+/* AFFICHAGE */
 
 function afficher(){
 document.getElementById("connexion").classList.add("hidden");
@@ -267,11 +292,127 @@ chargerProgramme();
 }
 
 function ouvrir(id){
-["communication","structures","calendrier","programme"].forEach(x=>{
+["communication","membres","structures","calendrier","programme"].forEach(x=>{
 document.getElementById(x).classList.add("hidden");
 });
 document.getElementById(id).classList.remove("hidden");
 }
+
+/* PRESENCE EN LIGNE */
+
+function activerPresence(){
+if(!utilisateur)return;
+
+let ref=rtdb.ref("presence/"+utilisateur.uid);
+let connexionRef=rtdb.ref(".info/connected");
+
+connexionRef.on("value",snapshot=>{
+if(snapshot.val()===true){
+ref.onDisconnect().set({
+online:false,
+lastSeen:firebase.database.ServerValue.TIMESTAMP
+}).then(()=>{
+return ref.set({
+online:true,
+lastSeen:firebase.database.ServerValue.TIMESTAMP,
+nom:profil.nom||"Membre"
+});
+}).then(()=>{
+document.getElementById("monStatut").textContent="🟢 Vous êtes en ligne";
+}).catch(e=>console.error("Erreur présence :",e));
+}
+});
+}
+
+function arreterPresence(){
+if(!utilisateur)return;
+
+return rtdb.ref("presence/"+utilisateur.uid).set({
+online:false,
+lastSeen:firebase.database.ServerValue.TIMESTAMP,
+nom:profil?profil.nom:"Membre"
+});
+}
+
+function chargerListeMembres(){
+
+ecouter(db.collection("membres"),snapshot=>{
+listeProfils=[];
+
+snapshot.forEach(doc=>{
+let m=doc.data();
+listeProfils.push({
+uid:doc.id,
+nom:m.nom||"Membre",
+fonction:m.fonction||"Membre",
+partition:m.partition||""
+});
+});
+
+afficherListeMembres();
+});
+
+presenceEcoute=rtdb.ref("presence");
+
+presenceEcoute.on("value",snapshot=>{
+listePresence=snapshot.val()||{};
+afficherListeMembres();
+},e=>{
+console.error(e);
+document.getElementById("listeMembres").textContent=
+"Impossible de charger les présences.";
+});
+}
+
+function afficherListeMembres(){
+let zone=document.getElementById("listeMembres");
+if(!zone)return;
+
+zone.innerHTML="";
+
+if(listeProfils.length===0){
+zone.textContent="Aucun membre enregistré.";
+return;
+}
+
+listeProfils.sort((a,b)=>{
+let enA=listePresence[a.uid]?.online===true;
+let enB=listePresence[b.uid]?.online===true;
+return Number(enB)-Number(enA);
+});
+
+listeProfils.forEach(m=>{
+let p=listePresence[m.uid]||{};
+let enLigne=p.online===true;
+
+let div=document.createElement("div");
+div.className="member";
+
+let point=document.createElement("span");
+point.className="dot "+(enLigne?"online":"offline");
+
+let info=document.createElement("div");
+info.className="member-info";
+
+let nom=document.createElement("b");
+nom.textContent=m.nom;
+
+let fonction=document.createElement("small");
+fonction.textContent=m.fonction+
+(m.partition?" | "+m.partition:"");
+
+let statut=document.createElement("small");
+statut.textContent=enLigne?
+"🟢 En ligne":
+"⚫ "+dateLisible(p.lastSeen);
+
+info.append(nom,fonction,statut);
+div.append(point,info);
+zone.append(div);
+});
+}
+
+/* CREATION DES MEMBRES */
 
 async function creerMembre(){
 if(!profil||profil.role!=="admin")return;
@@ -323,6 +464,8 @@ try{await app.delete();}catch(x){}
 erreurTexte("resultat","Erreur : "+e.message);
 }
 }
+
+/* MESSAGES */
 
 async function envoyer(){
 if(!utilisateur)return;
@@ -378,6 +521,8 @@ zone.scrollTop=zone.scrollHeight;
 }
 );
 }
+
+/* STRUCTURES */
 
 async function ajouterStructure(){
 if(profil.role!=="admin")return;
@@ -439,6 +584,8 @@ zone.append(div);
 });
 });
 }
+
+/* CALENDRIER */
 
 async function ajouterActivite(){
 if(profil.role!=="admin")return;
@@ -510,6 +657,8 @@ zone.append(div);
 });
 }
 
+/* PROGRAMME TECHNIQUE */
+
 async function ajouterProgramme(){
 if(profil.role!=="admin")return;
 
@@ -576,6 +725,8 @@ zone.append(div);
 });
 }
 
+/* SUPPRESSION ET DECONNEXION */
+
 async function supprimer(collection,id){
 if(!profil||profil.role!=="admin")return;
 if(!confirm("Confirmer la suppression ?"))return;
@@ -588,8 +739,13 @@ alert("Erreur : "+e.message);
 }
 
 async function deconnexion(){
+try{
+await arreterPresence();
 arreterEcoutes();
 await auth.signOut();
+}catch(e){
+alert("Erreur de déconnexion : "+e.message);
+}
 }
 </script>
 
